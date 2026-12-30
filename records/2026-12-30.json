@@ -1,0 +1,49 @@
+[
+  {
+    "id": "countdown-165337",
+    "problemId": "countdown",
+    "title": "카운트다운 타이머",
+    "category": "이펙트와 비동기",
+    "limitSeconds": 900,
+    "passed": true,
+    "stuck": "상태를 어디까지 관리하는게 맞는지, interval을 ref로 관리해야할지 근데 결국에는 useEffect 안에서만 관리해도 문제가 없었던 상황이었고 시작 전, 진행 중, 끝, 일시정지, 리셋을 같은 상태를 전부 상태로 관리했는데 그냥 동작 중인지 아닌지로 관리만 하고 시간초로 끝인지 아닌지 관리하고 리셋은 따로 상태로 두지 않는게 맞는 것 같았음",
+    "sawSolution": true,
+    "attempts": [
+      {
+        "at": "2026-12-30T07:53:37.696Z",
+        "seconds": 912,
+        "passed": false,
+        "failed": [
+          {
+            "name": "리셋하면 처음 값으로 돌아가고 멈춘다",
+            "message": "기대: \"5\" / 실제: \"3\""
+          },
+          {
+            "name": "React 경고·정리 누락이 없다",
+            "message": "언마운트 후에도 setInterval 이(가) 정리되지 않았다"
+          }
+        ],
+        "code": "import {useState, useRef, useEffect} from \"react\"\n\ntype Props = { seconds?: number };\ntype Status = \"ready\" | \"end\" | \"stop\" | \"go\" | \"reset\"\nexport default function App({ seconds = 10 }: Props) {\n\n  const timeRef = useRef(null)\n  const [sec , setSec] = useState(seconds)\n  const [status, setStatus] = useState(\"ready\")\n  \n  useEffect(() => {\n      if(timeRef.current ) return;\n\n      if(status == \"go\")\n      timeRef.current = setInterval(() => {\n        setSec(p=> p-1)\n      },1000)  \n  },[seconds, status])\n\n\n  useEffect(()=> {\n    if(sec === 0) {\n      setStatus(\"end\")\n      clearInterval(timeRef.current)\n      timeRef.current = null\n    }\n\n    if(status === 'stop') {\n      clearInterval(timeRef.current)\n      timeRef.current = null\n    }\n    if(status === 'reset') {\n      clearInterval(timeRef.current)\n      timeRef.current = null\n      setSec(seconds)\n    }\n    \n  },[sec, status])\n  \n  return (\n    <div>\n      <span data-testid=\"time\">{sec}</span>\n      {status === 'end' && <p>끝</p>}\n      <button onClick={() => setStatus(\"go\")}>시작</button>\n      <button onClick={() => setStatus(\"stop\")}>일시정지</button>\n      <button onClick={() => setStatus(\"ready\")}>리셋</button>\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2026-12-30T07:53:57.093Z",
+        "seconds": 931,
+        "passed": false,
+        "failed": [
+          {
+            "name": "React 경고·정리 누락이 없다",
+            "message": "언마운트 후에도 setInterval 이(가) 정리되지 않았다"
+          }
+        ],
+        "code": "import {useState, useRef, useEffect} from \"react\"\n\ntype Props = { seconds?: number };\ntype Status = \"ready\" | \"end\" | \"stop\" | \"go\" | \"reset\"\nexport default function App({ seconds = 10 }: Props) {\n\n  const timeRef = useRef(null)\n  const [sec , setSec] = useState(seconds)\n  const [status, setStatus] = useState(\"ready\")\n  \n  useEffect(() => {\n      if(timeRef.current ) return;\n\n      if(status == \"go\")\n      timeRef.current = setInterval(() => {\n        setSec(p=> p-1)\n      },1000)  \n  },[seconds, status])\n\n\n  useEffect(()=> {\n    if(sec === 0) {\n      setStatus(\"end\")\n      clearInterval(timeRef.current)\n      timeRef.current = null\n    }\n\n    if(status === 'stop') {\n      clearInterval(timeRef.current)\n      timeRef.current = null\n    }\n    if(status === 'reset') {\n      clearInterval(timeRef.current)\n      timeRef.current = null\n      setSec(seconds)\n    }\n    \n  },[sec, status])\n  \n  return (\n    <div>\n      <span data-testid=\"time\">{sec}</span>\n      {status === 'end' && <p>끝</p>}\n      <button onClick={() => setStatus(\"go\")}>시작</button>\n      <button onClick={() => setStatus(\"stop\")}>일시정지</button>\n      <button onClick={() => setStatus(\"reset\")}>리셋</button>\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2026-12-30T07:54:18.395Z",
+        "seconds": 952,
+        "passed": true,
+        "failed": [],
+        "code": "import {useState, useRef, useEffect} from \"react\"\n\ntype Props = { seconds?: number };\ntype Status = \"ready\" | \"end\" | \"stop\" | \"go\" | \"reset\"\nexport default function App({ seconds = 10 }: Props) {\n\n  const timeRef = useRef(null)\n  const [sec , setSec] = useState(seconds)\n  const [status, setStatus] = useState(\"ready\")\n  \n  useEffect(() => {\n      if(timeRef.current ) return;\n\n      if(status == \"go\")\n      timeRef.current = setInterval(() => {\n        setSec(p=> p-1)\n      },1000)  \n\n\n    return () => {\n      clearInterval(timeRef.current)\n      timeRef.current = null\n    }\n  },[seconds, status])\n\n\n  useEffect(()=> {\n    if(sec === 0) {\n      setStatus(\"end\")\n      clearInterval(timeRef.current)\n      timeRef.current = null\n    }\n\n    if(status === 'stop') {\n      clearInterval(timeRef.current)\n      timeRef.current = null\n    }\n    if(status === 'reset') {\n      clearInterval(timeRef.current)\n      timeRef.current = null\n      setSec(seconds)\n    }\n    \n  },[sec, status])\n  \n  return (\n    <div>\n      <span data-testid=\"time\">{sec}</span>\n      {status === 'end' && <p>끝</p>}\n      <button onClick={() => setStatus(\"go\")}>시작</button>\n      <button onClick={() => setStatus(\"stop\")}>일시정지</button>\n      <button onClick={() => setStatus(\"reset\")}>리셋</button>\n    </div>\n  );\n}\n"
+      }
+    ]
+  }
+]
