@@ -45,5 +45,182 @@
         "code": "import {useState, useRef, useEffect} from \"react\"\n\ntype Props = { seconds?: number };\ntype Status = \"ready\" | \"end\" | \"stop\" | \"go\" | \"reset\"\nexport default function App({ seconds = 10 }: Props) {\n\n  const timeRef = useRef(null)\n  const [sec , setSec] = useState(seconds)\n  const [status, setStatus] = useState(\"ready\")\n  \n  useEffect(() => {\n      if(timeRef.current ) return;\n\n      if(status == \"go\")\n      timeRef.current = setInterval(() => {\n        setSec(p=> p-1)\n      },1000)  \n\n\n    return () => {\n      clearInterval(timeRef.current)\n      timeRef.current = null\n    }\n  },[seconds, status])\n\n\n  useEffect(()=> {\n    if(sec === 0) {\n      setStatus(\"end\")\n      clearInterval(timeRef.current)\n      timeRef.current = null\n    }\n\n    if(status === 'stop') {\n      clearInterval(timeRef.current)\n      timeRef.current = null\n    }\n    if(status === 'reset') {\n      clearInterval(timeRef.current)\n      timeRef.current = null\n      setSec(seconds)\n    }\n    \n  },[sec, status])\n  \n  return (\n    <div>\n      <span data-testid=\"time\">{sec}</span>\n      {status === 'end' && <p>끝</p>}\n      <button onClick={() => setStatus(\"go\")}>시작</button>\n      <button onClick={() => setStatus(\"stop\")}>일시정지</button>\n      <button onClick={() => setStatus(\"reset\")}>리셋</button>\n    </div>\n  );\n}\n"
       }
     ]
+  },
+  {
+    "id": "countdown-221236",
+    "problemId": "countdown",
+    "title": "카운트다운 타이머",
+    "category": "이펙트와 비동기",
+    "limitSeconds": 900,
+    "passed": true,
+    "stuck": "",
+    "sawSolution": false,
+    "attempts": [
+      {
+        "at": "2026-12-30T13:12:36.659Z",
+        "seconds": 287,
+        "passed": true,
+        "failed": [],
+        "code": "import {useState, useEffect} from \"react\"\n\ntype Props = { seconds?: number };\n\nexport default function App({ seconds = 10 }: Props) {\n\n  const [time, setTime] = useState(seconds)\n  const [isRun, setIsRun] = useState(false)\n  const done = time === 0\n  const onReset = () => {\n    setTime(seconds)\n    setIsRun(false)\n  }\n\n  useEffect(() => {\n\n    if(!isRun) return;\n\n    const id = setInterval(()=>{\n      setTime(p => Math.max(0,p-1) )\n    },1000)\n\n    return () => clearInterval(id)\n  },[isRun])\n  \n  \n  return (\n    <div>\n      {done && <p>끝</p>}\n      <span data-testid=\"time\">{time}</span>\n      <button onClick={() => setIsRun(true)}>시작</button>\n      <button onClick={() => setIsRun(false)}>일시정지</button>\n      <button onClick={onReset}>리셋</button>\n    </div>\n  );\n}\n"
+      }
+    ]
+  },
+  {
+    "id": "stopwatch-221819",
+    "problemId": "stopwatch",
+    "title": "스톱워치",
+    "category": "이펙트와 비동기",
+    "limitSeconds": 1200,
+    "passed": true,
+    "stuck": "",
+    "sawSolution": true,
+    "attempts": [
+      {
+        "at": "2026-12-30T13:18:19.232Z",
+        "seconds": 330,
+        "passed": true,
+        "failed": [],
+        "code": "import {useState, useEffect} from \"react\"\n\nexport default function App() {\n\n  const [time, setTime] = useState(0)\n  const [isRun, setIsRun] = useState(false)\n  const [raps, setRaps] = useState<number[]>([])\n  useEffect(() => {\n    if(!isRun) return\n    const id = setInterval(() => {\n      setTime(p => p+0.1)\n    },100)\n    return () => clearInterval(id)\n  }, [isRun])\n\n  const onRecord = () => {\n    setRaps(p=>[...p,time.toFixed(1)])\n  }\n  const onReset = () => {\n    setIsRun(false)\n    setTime(0)\n    setRaps([])\n  }\n  return (\n    <div>\n      <p data-testid=\"time\">{time.toFixed(1)}</p>\n      <button onClick={() => setIsRun(true)}>시작</button>\n      <button onClick={() => setIsRun(false)}>정지</button>\n      <button onClick={onRecord}>랩</button>\n      <button onClick={onReset}>리셋</button>\n      <ol>\n      {\n        raps.map(rap => <li key={rap}>{rap}</li>)\n      }\n      </ol>\n    </div>\n  );\n}\n"
+      }
+    ]
+  },
+  {
+    "id": "search-race-224343",
+    "problemId": "search-race",
+    "title": "검색 API 연동",
+    "category": "이펙트와 비동기",
+    "limitSeconds": 1500,
+    "passed": true,
+    "stuck": "채점 기준의 query의 값으로 진행되는건데 keydown, keyup 이벤트를 고려해서 작업한 것으로 문제가 있었음. 또한 useEffect에 ignore로 비동기 API안에서 ignore를 true로 바꿔주는 실수를 했음. 그리고 clear에서 true로 해야하는데 false로 하여 의미없는 호출이 일어나게 되었음. 만약에 늦게 온 응답이 있다면 이는 [] 으로 만들어야하는데 그걸 위해 query를 비교하는 구성을 빼먹었던 것이 문제였음.",
+    "sawSolution": true,
+    "attempts": [
+      {
+        "at": "2026-12-30T13:43:43.399Z",
+        "seconds": 437,
+        "passed": false,
+        "failed": [
+          {
+            "name": "입력이 300ms 멈춘 뒤에 한 번 호출한다",
+            "message": "호출 횟수 기대: 1 / 실제: 0"
+          },
+          {
+            "name": "빠르게 이어서 쓰면 마지막 검색어로만 호출한다",
+            "message": "호출 횟수 기대: 1 / 실제: 0"
+          },
+          {
+            "name": "응답이 오면 결과를 보여 준다",
+            "message": "기대: [\"react\",\"redux\"] / 실제: []"
+          },
+          {
+            "name": "늦게 온 옛 응답은 버린다",
+            "message": "기대: [\"react\"] / 실제: []"
+          },
+          {
+            "name": "검색어를 지우면 호출하지 않고 목록을 비운다",
+            "message": "호출 횟수 기대: 1 / 실제: 0"
+          }
+        ],
+        "code": "import { useState , useRef , useEffect } from \"react\";\n\nconst WORDS = [\"react\", \"redux\", \"remix\", \"router\", \"rust\", \"ruby\"];\n\n// 서버 대신 쓰는 가짜 함수다. 0.4초 뒤에 검색어로 시작하는 단어를 돌려준다.\nconst defaultSearch = (query: string): Promise<string[]> =>\n  new Promise((resolve) =>\n    setTimeout(() => resolve(WORDS.filter((word) => word.startsWith(query))), 400)\n  );\n\ntype Props = { search?: (query: string) => Promise<string[]> };\n\nexport default function App({ search = defaultSearch }: Props) {\n  const [query, setQuery] = useState(\"\");\n  const [list, setList] = useState<string>([])\n  const lockRef = useRef(null)\n\n\n  const onKeyDown = () => {\n    if(!lockRef.current) return\n    clearTimeout(lockRef.current)\n    lockRef.current = null\n  }\n  const onKeyUp = () => {\n    if(lockRef.current || query.trim() === \"\") {\n      setList([])\n      return;\n    }\n    lockRef.current = setTimeout(() => {\n      search(query).then((res) => {\n        setList(res)\n      })\n    },300)\n  }\n\n  useEffect(() => {\n    \n  },[])\n  \n  return (\n    <div>\n      <input placeholder=\"검색\" onKeyDown={onKeyDown} onKeyUp={onKeyUp} value={query} onChange={(event) => setQuery(event.target.value)} />\n      <ul>{\n        list.map(item => <li key={item}>{item}</li>)\n      }</ul>\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2026-12-30T13:50:54.503Z",
+        "seconds": 868,
+        "passed": false,
+        "failed": [
+          {
+            "name": "입력이 300ms 멈춘 뒤에 한 번 호출한다",
+            "message": "호출 횟수 기대: 1 / 실제: 0"
+          },
+          {
+            "name": "빠르게 이어서 쓰면 마지막 검색어로만 호출한다",
+            "message": "호출 횟수 기대: 1 / 실제: 0"
+          },
+          {
+            "name": "응답이 오면 결과를 보여 준다",
+            "message": "기대: [\"react\",\"redux\"] / 실제: []"
+          },
+          {
+            "name": "늦게 온 옛 응답은 버린다",
+            "message": "기대: [\"react\"] / 실제: []"
+          },
+          {
+            "name": "검색어를 지우면 호출하지 않고 목록을 비운다",
+            "message": "호출 횟수 기대: 1 / 실제: 0"
+          }
+        ],
+        "code": "import { useState , useRef  } from \"react\";\n\nconst WORDS = [\"react\", \"redux\", \"remix\", \"router\", \"rust\", \"ruby\"];\n\n// 서버 대신 쓰는 가짜 함수다. 0.4초 뒤에 검색어로 시작하는 단어를 돌려준다.\nconst defaultSearch = (query: string): Promise<string[]> =>\n  new Promise((resolve) =>\n    setTimeout(() => resolve(WORDS.filter((word) => word.startsWith(query))), 400)\n  );\n\ntype Props = { search?: (query: string) => Promise<string[]> };\n\nexport default function App({ search = defaultSearch }: Props) {\n  const [query, setQuery] = useState(\"\");\n  const [list, setList] = useState<string>([])\n  const lockRef = useRef(null)\n\n\n  const onKeyDown = () => {\n    if(!lockRef.current) return\n    clearTimeout(lockRef.current)\n    lockRef.current = null\n  }\n  const onKeyUp = () => {\n    if(lockRef.current || query.trim() === \"\") {\n      setList([])\n      return;\n    }\n    lockRef.current = setTimeout(() => {\n      search(query).then((res) => {\n        setList(res)\n      })\n    },300)\n  }\n\n  \n  return (\n    <div>\n      <input placeholder=\"검색\" onKeyDown={onKeyDown} onKeyUp={onKeyUp} value={query} onChange={(event) => setQuery(event.target.value)} />\n      <ul>{\n        list.map(item => <li key={item}>{item}</li>)\n      }</ul>\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2026-12-30T13:51:04.509Z",
+        "seconds": 878,
+        "passed": false,
+        "failed": [
+          {
+            "name": "입력이 300ms 멈춘 뒤에 한 번 호출한다",
+            "message": "호출 횟수 기대: 1 / 실제: 0"
+          },
+          {
+            "name": "빠르게 이어서 쓰면 마지막 검색어로만 호출한다",
+            "message": "호출 횟수 기대: 1 / 실제: 0"
+          },
+          {
+            "name": "응답이 오면 결과를 보여 준다",
+            "message": "기대: [\"react\",\"redux\"] / 실제: []"
+          },
+          {
+            "name": "늦게 온 옛 응답은 버린다",
+            "message": "기대: [\"react\"] / 실제: []"
+          },
+          {
+            "name": "검색어를 지우면 호출하지 않고 목록을 비운다",
+            "message": "호출 횟수 기대: 1 / 실제: 0"
+          }
+        ],
+        "code": "import { useState , useRef  } from \"react\";\n\nconst WORDS = [\"react\", \"redux\", \"remix\", \"router\", \"rust\", \"ruby\"];\n\n// 서버 대신 쓰는 가짜 함수다. 0.4초 뒤에 검색어로 시작하는 단어를 돌려준다.\nconst defaultSearch = (query: string): Promise<string[]> =>\n  new Promise((resolve) =>\n    setTimeout(() => resolve(WORDS.filter((word) => word.startsWith(query))), 400)\n  );\n\ntype Props = { search?: (query: string) => Promise<string[]> };\n\nexport default function App({ search = defaultSearch }: Props) {\n  const [query, setQuery] = useState(\"\");\n  const [list, setList] = useState<string>([])\n  const lockRef = useRef(null)\n\n\n  const onKeyDown = () => {\n    if(!lockRef.current) return\n    clearTimeout(lockRef.current)\n    lockRef.current = null\n  }\n  const onKeyUp = () => {\n    if(lockRef.current || query.trim() === \"\") {\n      setList([])\n      return;\n    }\n    lockRef.current = setTimeout(() => {\n      search(query).then((res) => {\n        setList(res)\n      })\n    },350)\n  }\n\n  \n  return (\n    <div>\n      <input placeholder=\"검색\" onKeyDown={onKeyDown} onKeyUp={onKeyUp} value={query} onChange={(event) => setQuery(event.target.value)} />\n      <ul>{\n        list.map(item => <li key={item}>{item}</li>)\n      }</ul>\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2026-12-30T13:57:04.402Z",
+        "seconds": 1238,
+        "passed": false,
+        "failed": [
+          {
+            "name": "늦게 온 옛 응답은 버린다",
+            "message": "기대: [\"react\"] / 실제: [\"react\",\"rust\",\"ruby\"]"
+          }
+        ],
+        "code": "import { useState , useRef , useEffect } from \"react\";\n\nconst WORDS = [\"react\", \"redux\", \"remix\", \"router\", \"rust\", \"ruby\"];\n\n// 서버 대신 쓰는 가짜 함수다. 0.4초 뒤에 검색어로 시작하는 단어를 돌려준다.\nconst defaultSearch = (query: string): Promise<string[]> =>\n  new Promise((resolve) =>\n    setTimeout(() => resolve(WORDS.filter((word) => word.startsWith(query))), 400)\n  );\n\ntype Props = { search?: (query: string) => Promise<string[]> };\n\nexport default function App({ search = defaultSearch }: Props) {\n  const [query, setQuery] = useState(\"\");\n  const [list, setList] = useState<string>([])\n\n  useEffect(() => {\n    if(query.trim() === \"\") {\n      setList([]) \n      return\n    }\n    let ignore = false\n    const id = setTimeout(() => {\n      search(query).then(res => {\n        if(!ignore) setList(res)\n        ignore = true\n      })\n    },300)\n\n    return () => {\n        ignore = false\n        clearTimeout(id)\n      }\n    \n  },[query, search])\n  \n  return (\n    <div>\n      <input placeholder=\"검색\" value={query} onChange={(event) => setQuery(event.target.value)} />\n      <ul>{\n        list.map(item => <li key={item}>{item}</li>)\n      }</ul>\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2026-12-30T13:59:32.612Z",
+        "seconds": 1386,
+        "passed": false,
+        "failed": [
+          {
+            "name": "늦게 온 옛 응답은 버린다",
+            "message": "기대: [\"react\"] / 실제: []"
+          }
+        ],
+        "code": "import { useState , useRef , useEffect } from \"react\";\n\nconst WORDS = [\"react\", \"redux\", \"remix\", \"router\", \"rust\", \"ruby\"];\n\n// 서버 대신 쓰는 가짜 함수다. 0.4초 뒤에 검색어로 시작하는 단어를 돌려준다.\nconst defaultSearch = (query: string): Promise<string[]> =>\n  new Promise((resolve) =>\n    setTimeout(() => resolve(WORDS.filter((word) => word.startsWith(query))), 400)\n  );\n\ntype Props = { search?: (query: string) => Promise<string[]> };\n\nexport default function App({ search = defaultSearch }: Props) {\n  const [query, setQuery] = useState(\"\");\n  const [response, setResponse] = useState({query:\"\", items : [] as string[]})\n  const [list, setList] = useState<string>([])\n\n  useEffect(() => {\n    if(query.trim() === \"\") {\n      setList([]) \n      return\n    }\n    let ignore = false\n    const id = setTimeout(() => {\n      search(query).then(res => {\n        if(!ignore) setResponse({query, items : res})\n        ignore = true\n      })\n    },300)\n\n    return () => {\n        ignore = false\n        clearTimeout(id)\n      }\n  },[query, search])\n\n  const items = response.query === query ? response.items : []\n  \n  return (\n    <div>\n      <input placeholder=\"검색\" value={query} onChange={(event) => setQuery(event.target.value)} />\n      <ul>{\n        items.map(item => <li key={item}>{item}</li>)\n      }</ul>\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2026-12-30T13:59:54.678Z",
+        "seconds": 1408,
+        "passed": false,
+        "failed": [
+          {
+            "name": "늦게 온 옛 응답은 버린다",
+            "message": "기대: [\"react\"] / 실제: []"
+          }
+        ],
+        "code": "import { useState , useRef , useEffect } from \"react\";\n\nconst WORDS = [\"react\", \"redux\", \"remix\", \"router\", \"rust\", \"ruby\"];\n\n// 서버 대신 쓰는 가짜 함수다. 0.4초 뒤에 검색어로 시작하는 단어를 돌려준다.\nconst defaultSearch = (query: string): Promise<string[]> =>\n  new Promise((resolve) =>\n    setTimeout(() => resolve(WORDS.filter((word) => word.startsWith(query))), 400)\n  );\n\ntype Props = { search?: (query: string) => Promise<string[]> };\n\nexport default function App({ search = defaultSearch }: Props) {\n  const [query, setQuery] = useState(\"\");\n  const [response, setResponse] = useState({query:\"\", items : [] as string[]})\n  const [list, setList] = useState<string>([])\n\n  useEffect(() => {\n    if(query.trim() === \"\") {\n      return\n    }\n    let ignore = false\n    const id = setTimeout(() => {\n      search(query).then(res => {\n        if(!ignore) setResponse({query, items : res})\n      })\n    },300)\n\n    return () => {\n        ignore = false\n        clearTimeout(id)\n      }\n  },[query, search])\n\n  const items = response.query === query ? response.items : []\n  \n  return (\n    <div>\n      <input placeholder=\"검색\" value={query} onChange={(event) => setQuery(event.target.value)} />\n      <ul>{\n        items.map(item => <li key={item}>{item}</li>)\n      }</ul>\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2026-12-30T14:00:22.551Z",
+        "seconds": 1436,
+        "passed": true,
+        "failed": [],
+        "code": "import { useState , useRef , useEffect } from \"react\";\n\nconst WORDS = [\"react\", \"redux\", \"remix\", \"router\", \"rust\", \"ruby\"];\n\n// 서버 대신 쓰는 가짜 함수다. 0.4초 뒤에 검색어로 시작하는 단어를 돌려준다.\nconst defaultSearch = (query: string): Promise<string[]> =>\n  new Promise((resolve) =>\n    setTimeout(() => resolve(WORDS.filter((word) => word.startsWith(query))), 400)\n  );\n\ntype Props = { search?: (query: string) => Promise<string[]> };\n\nexport default function App({ search = defaultSearch }: Props) {\n  const [query, setQuery] = useState(\"\");\n  const [response, setResponse] = useState({query:\"\", items : [] as string[]})\n  const [list, setList] = useState<string>([])\n\n  useEffect(() => {\n    if(query.trim() === \"\") {\n      return\n    }\n    let ignore = false\n    const id = setTimeout(() => {\n      search(query).then(items => {\n        if(!ignore) setResponse({query, items})\n      })\n    },300)\n\n    return () => {\n        ignore = true\n        clearTimeout(id)\n      }\n  },[query, search])\n\n  const items = response.query === query ? response.items : []\n  \n  return (\n    <div>\n      <input placeholder=\"검색\" value={query} onChange={(event) => setQuery(event.target.value)} />\n      <ul>{\n        items.map(item => <li key={item}>{item}</li>)\n      }</ul>\n    </div>\n  );\n}\n"
+      }
+    ]
   }
 ]
