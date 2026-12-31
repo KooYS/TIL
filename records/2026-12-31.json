@@ -245,5 +245,118 @@
         "code": "import { useState , useEffect} from \"react\";\n\ntype Toast = { id: number; text: string , timeoutId: string};\n\nexport default function App() {\n  const [toasts,setToasts] = useState<Toast[]>([]);\n  const [currentId, setCurrentId] = useState(0)\n  const [deleteList, setDeleteList] = useState<number[]>([])\n  \n  const onAdd = () => {\n    const newId = currentId + 1\n    \n    setCurrentId(newId)\n    const timeoutId = setTimeout(() => {\n      setDeleteList(p => [...p, newId])\n    },3000)\n        const newToast = {\n      id : newId,\n      text : `알림 ${newId}`,\n      timeoutId\n    }\n    setToasts(prev => [...prev, newToast].slice(-3))\n  }\n\n\n  useEffect(()=> {\n    for(const id of deleteList ){\n      const toast = toasts.find(p => p.id === id)\n      if(!toast) continue;\n      setToasts((prev) => prev.filter(p => p.id !== id))\n      clearTimeout(toast.timeoutId)\n    }\n  },[deleteList])\n\n  return (\n    <div>\n      <button onClick={onAdd}>알림 추가</button>\n      <ul>\n        {toasts.map((toast) => (\n          <li key={toast.id}>\n            <span>{toast.text}</span>\n            <button onClick={() => setDeleteList(p => [...p, toast.id])}>닫기</button>\n          </li>\n        ))}\n      </ul>\n    </div>\n  );\n}\n"
       }
     ]
+  },
+  {
+    "id": "traffic-light-204321",
+    "problemId": "traffic-light",
+    "title": "신호등",
+    "category": "이펙트와 비동기",
+    "limitSeconds": 600,
+    "passed": true,
+    "stuck": "",
+    "sawSolution": false,
+    "attempts": [
+      {
+        "at": "2026-12-31T11:43:21.264Z",
+        "seconds": 249,
+        "passed": true,
+        "failed": [],
+        "code": "import { useState, useEffect } from \"react\"\n\nconst COLORS = [\n  {title : \"빨강\" , time : 3000},\n  {title : \"초록\" , time : 2000},\n  {title : \"노랑\" , time : 1000},\n]\n\nexport default function App() {\n\n  const [index, setIndex] = useState(0)\n\n  useEffect(()=>{\n    const id = setInterval(() => {\n      setIndex(p => (p+1) % COLORS.length)\n    },COLORS[index].time)\n\n    return () => clearInterval(id)\n  },[index])\n  \n  return (\n    <div>\n      <div data-testid=\"light\">{COLORS[index].title}</div>\n    </div>\n  );\n}\n"
+      }
+    ]
+  },
+  {
+    "id": "toast-205440",
+    "problemId": "toast",
+    "title": "토스트 알림",
+    "category": "이펙트와 비동기",
+    "limitSeconds": 1200,
+    "passed": true,
+    "stuck": "",
+    "sawSolution": true,
+    "attempts": [
+      {
+        "at": "2026-12-31T11:54:40.948Z",
+        "seconds": 547,
+        "passed": true,
+        "failed": [],
+        "code": "import { useState , useRef, useEffect } from \"react\";\n\ntype Toast = { id: number; text: string };\n\n\n\n\nconst ToastComponent = ({id, text, remove} : Toast & {remove : (id : number) => void}) => {\n  useEffect(() => {\n    const timeoutId = setTimeout(()=> {\n      remove(id)\n    },3000)\n    return () => clearTimeout(timeoutId)\n  },[])\n\n  return <li key={id}>\n      <span>{text}</span>\n      <button onClick={()=> remove(id)}>닫기</button>\n  </li>\n}\n\nexport default function App() {\n  const [toasts,setToasts] = useState<Toast[]>([]);\n  const nextIdRef = useRef(0)\n\n  const onAdd = () => {\n    const next = ++nextIdRef.current\n    const newToast = {\n      id : next,\n      text : `알림 ${next}`\n    }\n    setToasts(p => [...p, newToast].slice(-3))\n  }\n\n  const onRemove = (id : number) => {\n    setToasts(prev => prev.filter(p => p.id !== id))\n  }\n  return (\n    <div>\n      <button onClick={onAdd}>알림 추가</button>\n      <ul>\n        {toasts.map((toast) => (\n          <ToastComponent key={toast.id} {...toast} remove={onRemove}/>\n        ))}\n      </ul>\n    </div>\n  );\n}\n"
+      }
+    ]
+  },
+  {
+    "id": "optimistic-like-213323",
+    "problemId": "optimistic-like",
+    "title": "낙관적 업데이트 좋아요 버튼",
+    "category": "이펙트와 비동기",
+    "limitSeconds": 1200,
+    "passed": true,
+    "stuck": "",
+    "sawSolution": true,
+    "attempts": [
+      {
+        "at": "2026-12-31T12:33:23.745Z",
+        "seconds": 165,
+        "passed": false,
+        "failed": [
+          {
+            "name": "누르면 응답 전에 바로 바뀌고 toggleLike(true) 를 호출한다",
+            "message": "기대: \"11\" / 실제: \"10\""
+          },
+          {
+            "name": "요청 중에는 버튼이 꺼져 있어 두 번 요청하지 않는다",
+            "message": "기대: \"11\" / 실제: \"10\""
+          },
+          {
+            "name": "실패하면 되돌리고 오류를 보여 준다",
+            "message": "Unable to find an accessible element with the role \"alert\""
+          },
+          {
+            "name": "좋아요 취소도 낙관적으로 바꾸고 실패하면 되돌린다",
+            "message": "기대: \"4\" / 실제: \"5\""
+          },
+          {
+            "name": "다시 누르면 오류 문구가 사라진다",
+            "message": "기대: \"11\" / 실제: \"10\""
+          }
+        ],
+        "code": "import { useState } from \"react\"\n \ntype Props = {\n  toggleLike: (nextLiked: boolean) => Promise<void>;\n  initialLiked?: boolean;\n  initialCount?: number;\n};\n\nexport default function App({ toggleLike, initialLiked = false, initialCount = 0 }: Props) {\n\n  const [liked, setLiked] = useState(initialLiked)\n  const [count, setCount] = useState(initialCount)\n  const [isRun , setIsRun] = useState(false)\n  \n  const onToggle = () => {\n\n    let prevCount = count\n    let prevLiked = liked\n    setIsRun(true)\n    toggleLike(!liked).then((res) => {\n        setIsRun(false)\n        setLiked(p => !p)\n        let delta = !liked ? 1 : -1\n        setCount(p => p+delta)\n    }).catch(() => {\n        setIsRun(false)\n        setLiked(p => prevLiked)\n        setCount(p => prevCount)\n    })\n  }\n  \n  return (\n    <div>\n      <button disabled={isRun} onClick={onToggle} >{liked ? \"좋아요 취소\" : \"좋아요\"}</button>\n      <span data-testid=\"count\">{count}</span>\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2026-12-31T12:33:52.906Z",
+        "seconds": 194,
+        "passed": false,
+        "failed": [
+          {
+            "name": "누르면 응답 전에 바로 바뀌고 toggleLike(true) 를 호출한다",
+            "message": "기대: \"좋아요 취소\" / 실제: \"좋아요\""
+          },
+          {
+            "name": "실패하면 되돌리고 오류를 보여 준다",
+            "message": "Unable to find an accessible element with the role \"alert\""
+          }
+        ],
+        "code": "import { useState } from \"react\"\n \ntype Props = {\n  toggleLike: (nextLiked: boolean) => Promise<void>;\n  initialLiked?: boolean;\n  initialCount?: number;\n};\n\nexport default function App({ toggleLike, initialLiked = false, initialCount = 0 }: Props) {\n\n  const [liked, setLiked] = useState(initialLiked)\n  const [count, setCount] = useState(initialCount)\n  const [isRun , setIsRun] = useState(false)\n  \n  const onToggle = () => {\n\n    let prevCount = count\n    let prevLiked = liked\n    setIsRun(true)\n    let delta = !liked ? 1 : -1\n    setCount(p => p+delta)\n    toggleLike(!liked).then((res) => {\n        setIsRun(false)\n        setLiked(p => !p)\n        \n    }).catch(() => {\n        setIsRun(false)\n        setLiked(p => prevLiked)\n        setCount(p => prevCount)\n    })\n  }\n  \n  return (\n    <div>\n      <button disabled={isRun} onClick={onToggle} >{liked ? \"좋아요 취소\" : \"좋아요\"}</button>\n      <span data-testid=\"count\">{count}</span>\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2026-12-31T12:34:11.026Z",
+        "seconds": 212,
+        "passed": false,
+        "failed": [
+          {
+            "name": "실패하면 되돌리고 오류를 보여 준다",
+            "message": "Unable to find an accessible element with the role \"alert\""
+          }
+        ],
+        "code": "import { useState } from \"react\"\n \ntype Props = {\n  toggleLike: (nextLiked: boolean) => Promise<void>;\n  initialLiked?: boolean;\n  initialCount?: number;\n};\n\nexport default function App({ toggleLike, initialLiked = false, initialCount = 0 }: Props) {\n\n  const [liked, setLiked] = useState(initialLiked)\n  const [count, setCount] = useState(initialCount)\n  const [isRun , setIsRun] = useState(false)\n  \n  const onToggle = () => {\n\n    let prevCount = count\n    let prevLiked = liked\n    setIsRun(true)\n    let delta = !liked ? 1 : -1\n    setCount(p => p+delta)\n    setLiked(p => !p)\n    toggleLike(!liked).then((res) => {\n        setIsRun(false)\n    }).catch(() => {\n        setIsRun(false)\n        setLiked(p => prevLiked)\n        setCount(p => prevCount)\n    })\n  }\n  \n  return (\n    <div>\n      <button disabled={isRun} onClick={onToggle} >{liked ? \"좋아요 취소\" : \"좋아요\"}</button>\n      <span data-testid=\"count\">{count}</span>\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2026-12-31T12:35:48.072Z",
+        "seconds": 309,
+        "passed": true,
+        "failed": [],
+        "code": "import { useState } from \"react\"\n \ntype Props = {\n  toggleLike: (nextLiked: boolean) => Promise<void>;\n  initialLiked?: boolean;\n  initialCount?: number;\n};\n\nexport default function App({ toggleLike, initialLiked = false, initialCount = 0 }: Props) {\n\n  const [liked, setLiked] = useState(initialLiked)\n  const [count, setCount] = useState(initialCount)\n  const [isRun , setIsRun] = useState(false)\n  const [isError, setIsError] = useState(false)\n  const onToggle = () => {\n\n    let prevCount = count\n    let prevLiked = liked\n    setIsRun(true)\n    let delta = !liked ? 1 : -1\n    setCount(p => p+delta)\n    setLiked(p => !p)\n    setIsError(false)\n\n    \n    toggleLike(!liked).then((res) => {\n        setIsRun(false)\n    }).catch(() => {\n        setIsRun(false)\n        setLiked(p => prevLiked)\n        setCount(p => prevCount)\n        setIsError(true)\n    })\n  }\n  \n  return (\n    <div>\n      <button disabled={isRun} onClick={onToggle} >{liked ? \"좋아요 취소\" : \"좋아요\"}</button>\n      <span data-testid=\"count\">{count}</span>\n      {isError && <span role=\"alert\">요청에 실패했습니다</span>}\n    </div>\n  );\n}\n"
+      }
+    ]
   }
 ]
