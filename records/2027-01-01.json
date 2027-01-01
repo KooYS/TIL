@@ -1,0 +1,649 @@
+[
+  {
+    "id": "polling-204536",
+    "problemId": "polling",
+    "title": "작업 상태 폴링",
+    "category": "이펙트와 비동기",
+    "limitSeconds": 1500,
+    "passed": true,
+    "stuck": "",
+    "sawSolution": false,
+    "attempts": [
+      {
+        "at": "2027-01-01T11:45:36.106Z",
+        "seconds": 305,
+        "passed": false,
+        "failed": [
+          {
+            "name": "나타나자마자 한 번 호출하고 처음에는 대기 중이다",
+            "message": "호출 횟수 기대: 1 / 실제: 0"
+          },
+          {
+            "name": "응답을 보여 주고 2초 뒤에 다시 호출한다",
+            "message": "Cannot read properties of undefined (reading 'resolve')"
+          },
+          {
+            "name": "응답을 기다리는 동안에는 새로 호출하지 않는다",
+            "message": "호출 횟수 기대: 1 / 실제: 0"
+          },
+          {
+            "name": "done 이 오면 멈춘다",
+            "message": "Cannot read properties of undefined (reading 'resolve')"
+          },
+          {
+            "name": "실패하면 멈추고 오류와 다시 시도 버튼을 보여 준다",
+            "message": "Cannot read properties of undefined (reading 'reject')"
+          },
+          {
+            "name": "다시 시도하면 바로 호출하고 폴링을 이어 간다",
+            "message": "Cannot read properties of undefined (reading 'reject')"
+          },
+          {
+            "name": "중지하면 응답이 와도 다음 호출을 예약하지 않는다",
+            "message": "Cannot read properties of undefined (reading 'resolve')"
+          },
+          {
+            "name": "사라지면 예약된 호출을 정리한다",
+            "message": "Cannot read properties of undefined (reading 'resolve')"
+          }
+        ],
+        "code": "import {useState, useEffect} from \"react\"\n\ntype Props = { fetchStatus: () => Promise<string> };\n\nexport default function App({ fetchStatus }: Props) {\n\n  const [running, setRunning] = useState(false)\n  const [error, setError] = useState(false)\n  const [status , setStatus] = useState(\"대기 중\")\n\n  useEffect(() => {\n\n    if(!running) return;\n    let timer;\n    let cancelled = false\n\n\n\n    async function poll () {\n      const result = await fetchStatus()\n      if(cancelled) return;\n      setStatus(result)\n      if(result === 'done'){\n        setRunning(false)\n      }\n      else\n        timer = setTimeout(poll, 2000)\n    }\n\n    poll()\n\n    return () => {\n      cancelled = true\n      clearTimeout(timer)\n    }\n    \n  },[running, fetchStatus])\n\n\n  const retry = () => {\n    setError(false)\n    setRunning(true)\n  }\n  return (\n    <div>\n      <p data-testid=\"status\">{status}</p>\n      <button onClick={() => setRunning(false)}>중지</button>\n      {\n        error && <>\n          <p role=\"alert\">오류가 발생했습니다</p>\n          <button onClick={retry} >다시 시도</button>\n        </>\n      }\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T11:47:14.035Z",
+        "seconds": 403,
+        "passed": false,
+        "failed": [
+          {
+            "name": "나타나자마자 한 번 호출하고 처음에는 대기 중이다",
+            "message": "호출 횟수 기대: 1 / 실제: 0"
+          },
+          {
+            "name": "응답을 보여 주고 2초 뒤에 다시 호출한다",
+            "message": "Cannot read properties of undefined (reading 'resolve')"
+          },
+          {
+            "name": "응답을 기다리는 동안에는 새로 호출하지 않는다",
+            "message": "호출 횟수 기대: 1 / 실제: 0"
+          },
+          {
+            "name": "done 이 오면 멈춘다",
+            "message": "Cannot read properties of undefined (reading 'resolve')"
+          },
+          {
+            "name": "실패하면 멈추고 오류와 다시 시도 버튼을 보여 준다",
+            "message": "Cannot read properties of undefined (reading 'reject')"
+          },
+          {
+            "name": "다시 시도하면 바로 호출하고 폴링을 이어 간다",
+            "message": "Cannot read properties of undefined (reading 'reject')"
+          },
+          {
+            "name": "중지하면 응답이 와도 다음 호출을 예약하지 않는다",
+            "message": "Cannot read properties of undefined (reading 'resolve')"
+          },
+          {
+            "name": "사라지면 예약된 호출을 정리한다",
+            "message": "Cannot read properties of undefined (reading 'resolve')"
+          }
+        ],
+        "code": "import {useState, useEffect} from \"react\"\n\ntype Props = { fetchStatus: () => Promise<string> };\n\nexport default function App({ fetchStatus }: Props) {\n\n  const [running, setRunning] = useState(false)\n  const [error, setError] = useState(false)\n  const [status , setStatus] = useState(\"대기 중\")\n\n  useEffect(() => {\n\n    if(!running) return;\n    let timer;\n    let cancelled = false\n\n    async function poll () {\n      try{\n        const result = await fetchStatus()\n        if(cancelled) return;\n        setStatus(result)\n        if(result === 'done'){\n          setRunning(false)\n        }\n        else\n          timer = setTimeout(poll, 2000)\n      }\n      catch {\n          setRunning(false)\n          setError(true)\n      }\n        \n    }\n\n    poll()\n\n    return () => {\n      cancelled = true\n      clearTimeout(timer)\n    }\n    \n  },[running, fetchStatus])\n\n\n  const retry = () => {\n    setError(false)\n    setRunning(true)\n  }\n  return (\n    <div>\n      <p data-testid=\"status\">{status}</p>\n      <button onClick={() => setRunning(false)}>중지</button>\n      {\n        error && <>\n          <p role=\"alert\">오류가 발생했습니다</p>\n          <button onClick={retry} >다시 시도</button>\n        </>\n      }\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T11:49:13.655Z",
+        "seconds": 522,
+        "passed": true,
+        "failed": [],
+        "code": "import {useState, useEffect} from \"react\"\n\ntype Props = { fetchStatus: () => Promise<string> };\n\nexport default function App({ fetchStatus }: Props) {\n\n  const [running, setRunning] = useState(true)\n  const [error, setError] = useState(false)\n  const [status , setStatus] = useState(\"대기 중\")\n\n  useEffect(() => {\n\n    if(!running) return;\n    let timer;\n    let cancelled = false\n\n    async function poll () {\n      try{\n        const result = await fetchStatus()\n        if(cancelled) return;\n        setStatus(result)\n        if(result === 'done'){\n          setRunning(false)\n        }\n        else\n          timer = setTimeout(poll, 2000)\n      }\n      catch {\n          setRunning(false)\n          setError(true)\n      }\n        \n    }\n\n    poll()\n\n    return () => {\n      cancelled = true\n      clearTimeout(timer)\n    }\n    \n  },[running, fetchStatus])\n\n\n  const retry = () => {\n    setError(false)\n    setRunning(true)\n  }\n  return (\n    <div>\n      <p data-testid=\"status\">{status}</p>\n      <button onClick={() => setRunning(false)}>중지</button>\n      {\n        error && <>\n          <p role=\"alert\">오류가 발생했습니다</p>\n          <button onClick={retry} >다시 시도</button>\n        </>\n      }\n    </div>\n  );\n}\n"
+      }
+    ]
+  },
+  {
+    "id": "infinite-scroll-210636",
+    "problemId": "infinite-scroll",
+    "title": "IntersectionObserver 무한 스크롤",
+    "category": "이펙트와 비동기",
+    "limitSeconds": 1500,
+    "passed": true,
+    "stuck": "",
+    "sawSolution": true,
+    "attempts": [
+      {
+        "at": "2027-01-01T12:06:36.364Z",
+        "seconds": 423,
+        "passed": false,
+        "failed": [
+          {
+            "name": "sentinel 요소를 감시한다",
+            "message": "기대: true / 실제: false"
+          },
+          {
+            "name": "sentinel 이 보이면 다음 페이지를 이어 붙인다",
+            "message": "인자 [2] 로 호출되어야 한다. 실제 호출: [[1]]"
+          },
+          {
+            "name": "불러오는 중에는 다시 보여도 중복 요청하지 않는다",
+            "message": "호출 횟수 기대: 2 / 실제: 1"
+          },
+          {
+            "name": "빈 배열이 오면 멈추고 마지막입니다를 보여 준다",
+            "message": "pending.shift(...) is not a function"
+          }
+        ],
+        "code": "import { useState, useEffect, useRef } from \"react\";\n\ntype Props = { loadPage: (page: number) => Promise<string[]> };\n\nexport default function App({ loadPage }: Props) {\n  const [items, setItmes] = useState<string[]>([]);\n  const [done, setDone] = useState(false)\n  const [load, setLoad] = useState(false)\n  const sentinel = useRef(null)\n  const page = useRef(0)\n\n\n  useEffect(() => {\n\n    if(load || done) return;\n\n    async function next() {\n      setLoad(true)\n      const list = await loadPage(++page.current)\n      if(list.lenght === 0) setDone(true)\n      setItmes((p) => [...p, ...list])\n      setLoad(false)\n    }\n\n    next()\n    const oberver = new IntersectionObserver(entries => {\n      if(entries.some((entry) => entry.isIntersecting)) next()\n    })    \n\n    if(!sentinel.current) observer.observe(sentinel.current)\n\n    return () => oberver.disconnect()\n  },[])\n\n  return (\n    <div>\n\n      {load && <p>불러오는 중...</p>}\n      {done && <p>마지막입니다</p>}\n      <ul>\n        {items.map((item) => (\n          <li key={item}>{item}</li>\n        ))}\n      </ul>\n      <div ref={sentinel} data-testid=\"sentinel\" />\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T12:09:16.064Z",
+        "seconds": 582,
+        "passed": false,
+        "failed": [
+          {
+            "name": "나타나면 1페이지를 불러와 보여 준다",
+            "message": "Unable to find an element with the text: 불러오는 중.... This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+          },
+          {
+            "name": "sentinel 요소를 감시한다",
+            "message": "기대: true / 실제: false"
+          },
+          {
+            "name": "sentinel 이 보이면 다음 페이지를 이어 붙인다",
+            "message": "인자 [2] 로 호출되어야 한다. 실제 호출: [[1]]"
+          },
+          {
+            "name": "불러오는 중에는 다시 보여도 중복 요청하지 않는다",
+            "message": "호출 횟수 기대: 2 / 실제: 1"
+          },
+          {
+            "name": "빈 배열이 오면 멈추고 마지막입니다를 보여 준다",
+            "message": "pending.shift(...) is not a function"
+          }
+        ],
+        "code": "import { useState, useEffect, useRef } from \"react\";\n\ntype Props = { loadPage: (page: number) => Promise<string[]> };\n\nexport default function App({ loadPage }: Props) {\n  const [items, setItmes] = useState<string[]>([]);\n  const [done, setDone] = useState(false)\n  const [load, setLoad] = useState(false)\n  const sentinel = useRef(null)\n  const page = useRef(0)\n  const cancelled = useRef(false)\n\n\n  useEffect(() => {\n\n    if(done) return;\n\n    async function next() {\n      const list = await loadPage(++page.current)\n      if(list.lenght === 0) setDone(true)\n      setItmes((p) => [...p, ...list])\n    }\n\n    next()\n    const oberver = new IntersectionObserver(entries => {\n      if(entries.some((entry) => entry.isIntersecting)) next()\n    })    \n\n    if(!sentinel.current) observer.observe(sentinel.current)\n\n    return () => oberver.disconnect()\n  },[])\n\n  return (\n    <div>\n\n      {load && <p>불러오는 중...</p>}\n      {done && <p>마지막입니다</p>}\n      <ul>\n        {items.map((item) => (\n          <li key={item}>{item}</li>\n        ))}\n      </ul>\n      <div ref={sentinel} data-testid=\"sentinel\" />\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T12:09:40.067Z",
+        "seconds": 606,
+        "passed": false,
+        "failed": [
+          {
+            "name": "sentinel 요소를 감시한다",
+            "message": "기대: true / 실제: false"
+          },
+          {
+            "name": "sentinel 이 보이면 다음 페이지를 이어 붙인다",
+            "message": "인자 [2] 로 호출되어야 한다. 실제 호출: [[1]]"
+          },
+          {
+            "name": "불러오는 중에는 다시 보여도 중복 요청하지 않는다",
+            "message": "호출 횟수 기대: 2 / 실제: 1"
+          },
+          {
+            "name": "빈 배열이 오면 멈추고 마지막입니다를 보여 준다",
+            "message": "pending.shift(...) is not a function"
+          }
+        ],
+        "code": "import { useState, useEffect, useRef } from \"react\";\n\ntype Props = { loadPage: (page: number) => Promise<string[]> };\n\nexport default function App({ loadPage }: Props) {\n  const [items, setItmes] = useState<string[]>([]);\n  const [done, setDone] = useState(false)\n  const [load, setLoad] = useState(false)\n  const sentinel = useRef(null)\n  const page = useRef(0)\n  const cancelled = useRef(false)\n\n\n  useEffect(() => {\n\n    if(load || done) return;\n\n    async function next() {\n      setLoad(true)\n      const list = await loadPage(++page.current)\n      if(list.lenght === 0) setDone(true)\n      setItmes((p) => [...p, ...list])\n      setLoad(false)\n    }\n\n    next()\n    const oberver = new IntersectionObserver(entries => {\n      if(entries.some((entry) => entry.isIntersecting)) next()\n    })    \n\n    if(!sentinel.current) observer.observe(sentinel.current)\n\n    return () => oberver.disconnect()\n  },[])\n\n  return (\n    <div>\n\n      {load && <p>불러오는 중...</p>}\n      {done && <p>마지막입니다</p>}\n      <ul>\n        {items.map((item) => (\n          <li key={item}>{item}</li>\n        ))}\n      </ul>\n      <div ref={sentinel} data-testid=\"sentinel\" />\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T12:10:28.761Z",
+        "seconds": 655,
+        "passed": false,
+        "failed": [
+          {
+            "name": "불러오는 중에는 다시 보여도 중복 요청하지 않는다",
+            "message": "호출 횟수 기대: 1 / 실제: 3"
+          },
+          {
+            "name": "빈 배열이 오면 멈추고 마지막입니다를 보여 준다",
+            "message": "Unable to find an element with the text: 마지막입니다. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+          }
+        ],
+        "code": "import { useState, useEffect, useRef } from \"react\";\n\ntype Props = { loadPage: (page: number) => Promise<string[]> };\n\nexport default function App({ loadPage }: Props) {\n  const [items, setItmes] = useState<string[]>([]);\n  const [done, setDone] = useState(false)\n  const [load, setLoad] = useState(false)\n  const sentinel = useRef(null)\n  const page = useRef(0)\n  const cancelled = useRef(false)\n\n\n  useEffect(() => {\n\n    if(load || done) return;\n\n    async function next() {\n      setLoad(true)\n      const list = await loadPage(++page.current)\n      if(list.lenght === 0) setDone(true)\n      setItmes((p) => [...p, ...list])\n      setLoad(false)\n    }\n\n    next()\n    const observer = new IntersectionObserver(entries => {\n      if(entries.some((entry) => entry.isIntersecting)) next()\n    })    \n\n    if(sentinel.current) observer.observe(sentinel.current)\n\n    return () => observer.disconnect()\n  },[])\n\n  return (\n    <div>\n\n      {load && <p>불러오는 중...</p>}\n      {done && <p>마지막입니다</p>}\n      <ul>\n        {items.map((item) => (\n          <li key={item}>{item}</li>\n        ))}\n      </ul>\n      <div ref={sentinel} data-testid=\"sentinel\" />\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T12:11:45.676Z",
+        "seconds": 732,
+        "passed": false,
+        "failed": [
+          {
+            "name": "빈 배열이 오면 멈추고 마지막입니다를 보여 준다",
+            "message": "Unable to find an element with the text: 마지막입니다. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+          }
+        ],
+        "code": "import { useState, useEffect, useRef } from \"react\";\n\ntype Props = { loadPage: (page: number) => Promise<string[]> };\n\nexport default function App({ loadPage }: Props) {\n  const [items, setItmes] = useState<string[]>([]);\n  const [done, setDone] = useState(false)\n  const [load, setLoad] = useState(false)\n  const sentinel = useRef(null)\n  const page = useRef(0)\n  const cancelled = useRef(false)\n\n\n  useEffect(() => {\n\n   \n\n    async function next() {\n      if(cancelled.current || done) return;\n      cancelled.current = true\n      setLoad(true)\n      try{\n        const list = await loadPage(++page.current)\n        if(list.lenght === 0) setDone(true)\n        setItmes((p) => [...p, ...list])\n      }\n      finally {\n        setLoad(false)\n        cancelled.current = false\n      }\n    }\n\n    next()\n    const observer = new IntersectionObserver(entries => {\n      if(entries.some((entry) => entry.isIntersecting)) next()\n    })    \n\n    if(sentinel.current) observer.observe(sentinel.current)\n\n    return () => observer.disconnect()\n  },[])\n\n  return (\n    <div>\n\n      {load && <p>불러오는 중...</p>}\n      {done && <p>마지막입니다</p>}\n      <ul>\n        {items.map((item) => (\n          <li key={item}>{item}</li>\n        ))}\n      </ul>\n      <div ref={sentinel} data-testid=\"sentinel\" />\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T12:12:24.995Z",
+        "seconds": 771,
+        "passed": false,
+        "failed": [
+          {
+            "name": "빈 배열이 오면 멈추고 마지막입니다를 보여 준다",
+            "message": "호출 횟수 기대: 2 / 실제: 3"
+          }
+        ],
+        "code": "import { useState, useEffect, useRef } from \"react\";\n\ntype Props = { loadPage: (page: number) => Promise<string[]> };\n\nexport default function App({ loadPage }: Props) {\n  const [items, setItmes] = useState<string[]>([]);\n  const [done, setDone] = useState(false)\n  const [load, setLoad] = useState(false)\n  const sentinel = useRef(null)\n  const page = useRef(0)\n  const cancelled = useRef(false)\n\n\n  useEffect(() => {\n\n   \n\n    async function next() {\n      if(cancelled.current || done) return;\n      cancelled.current = true\n      setLoad(true)\n      try{\n        const list = await loadPage(++page.current)\n        if(list.length === 0){ \n          cancelled.current = true\n          setDone(true)\n        }\n        setItmes((p) => [...p, ...list])\n      }\n      finally {\n        setLoad(false)\n        cancelled.current = false\n      }\n    }\n\n    next()\n    const observer = new IntersectionObserver(entries => {\n      if(entries.some((entry) => entry.isIntersecting)) next()\n    })    \n\n    if(sentinel.current) observer.observe(sentinel.current)\n\n    return () => observer.disconnect()\n  },[])\n\n  return (\n    <div>\n\n      {load && <p>불러오는 중...</p>}\n      {done && <p>마지막입니다</p>}\n      <ul>\n        {items.map((item) => (\n          <li key={item}>{item}</li>\n        ))}\n      </ul>\n      <div ref={sentinel} data-testid=\"sentinel\" />\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T12:12:51.494Z",
+        "seconds": 798,
+        "passed": true,
+        "failed": [],
+        "code": "import { useState, useEffect, useRef } from \"react\";\n\ntype Props = { loadPage: (page: number) => Promise<string[]> };\n\nexport default function App({ loadPage }: Props) {\n  const [items, setItmes] = useState<string[]>([]);\n  const [done, setDone] = useState(false)\n  const [load, setLoad] = useState(false)\n  const sentinel = useRef(null)\n  const page = useRef(0)\n  const cancelled = useRef(false)\n  const finish = useRef(false)\n\n\n  useEffect(() => {\n\n   \n\n    async function next() {\n      if(finish.current || cancelled.current || done) return;\n      cancelled.current = true\n      setLoad(true)\n      try{\n        const list = await loadPage(++page.current)\n        if(list.length === 0){ \n          finish.current = true\n          setDone(true)\n        }\n        setItmes((p) => [...p, ...list])\n      }\n      finally {\n        setLoad(false)\n        cancelled.current = false\n      }\n    }\n\n    next()\n    const observer = new IntersectionObserver(entries => {\n      if(entries.some((entry) => entry.isIntersecting)) next()\n    })    \n\n    if(sentinel.current) observer.observe(sentinel.current)\n\n    return () => observer.disconnect()\n  },[])\n\n  return (\n    <div>\n\n      {load && <p>불러오는 중...</p>}\n      {done && <p>마지막입니다</p>}\n      <ul>\n        {items.map((item) => (\n          <li key={item}>{item}</li>\n        ))}\n      </ul>\n      <div ref={sentinel} data-testid=\"sentinel\" />\n    </div>\n  );\n}\n"
+      }
+    ]
+  },
+  {
+    "id": "infinite-scroll-212818",
+    "problemId": "infinite-scroll",
+    "title": "IntersectionObserver 무한 스크롤",
+    "category": "이펙트와 비동기",
+    "limitSeconds": 1500,
+    "passed": true,
+    "stuck": "",
+    "sawSolution": false,
+    "attempts": [
+      {
+        "at": "2027-01-01T12:28:18.433Z",
+        "seconds": 317,
+        "passed": true,
+        "failed": [],
+        "code": "import { useState, useEffect , useRef } from \"react\";\n\ntype Props = { loadPage: (page: number) => Promise<string[]> };\n\nexport default function App({ loadPage }: Props) {\n  const [items, setItems] = useState<string[]>([]);\n  const [load, setLoad] = useState(false)\n  const [done, setDone] = useState(false)\n  const sentinelRef = useRef(null)\n  const cancelled = useRef(false)\n  const finish = useRef(false)\n  const page = useRef(0)\n\n\n  useEffect( () => {\n\n    async function next() {\n      if(cancelled.current || finish.current) return;\n      setLoad(true)\n      cancelled.current = true\n      try {\n        const list = await loadPage(++page.current)\n        if(list.length === 0){\n          finish.current = true\n          setDone(true)\n        }\n        else setItems(p => [...p, ...list])\n      }\n      finally {\n        setLoad(false)\n        cancelled.current = false\n      }\n    }\n\n    next()\n\n    const observer = new IntersectionObserver((entries) => {\n      if(entries.some(entry => entry.isIntersecting)) next()\n    })\n    if(sentinelRef.current) observer.observe(sentinelRef.current)\n    \n    return () => observer.disconnect(sentinelRef.current)\n  },[])\n\n  \n  return (\n    <div>\n      <ul>\n        {items.map((item) => (\n          <li key={item}>{item}</li>\n        ))}\n      </ul>\n      {done && <p>마지막입니다</p>}\n      {load && <p>불러오는 중...</p>}\n      <div ref={sentinelRef} data-testid=\"sentinel\" />\n    </div>\n  );\n}\n"
+      }
+    ]
+  },
+  {
+    "id": "polling-213927",
+    "problemId": "polling",
+    "title": "작업 상태 폴링",
+    "category": "이펙트와 비동기",
+    "limitSeconds": 1500,
+    "passed": true,
+    "stuck": "",
+    "sawSolution": false,
+    "attempts": [
+      {
+        "at": "2027-01-01T12:39:27.113Z",
+        "seconds": 391,
+        "passed": false,
+        "failed": [
+          {
+            "name": "다시 시도하면 바로 호출하고 폴링을 이어 간다",
+            "message": "호출 횟수 기대: 2 / 실제: 1"
+          },
+          {
+            "name": "중지하면 응답이 와도 다음 호출을 예약하지 않는다",
+            "message": "호출 횟수 기대: 2 / 실제: 3"
+          }
+        ],
+        "code": "import {useEffect, useState, useRef} from \"react\"\n\ntype Props = { fetchStatus: () => Promise<string> };\n\nexport default function App({ fetchStatus }: Props) {\n\n  const [status,setStatus] = useState(\"대기 중\")\n  const [error, setError] = useState(false)\n  const [start, setStart] = useState(true)\n  const cancelled = useRef(false)\n\n\n  useEffect(()=> {\n\n\n    if(cancelled.current) return\n    let timer;\n\n    async function poll () {\n\n      try {\n          cancelled.current = true\n          const result = await fetchStatus()\n          setStatus(result)\n          if(result === \"done\") {\n            setStart(false)\n          } else timer = setTimeout(poll, 2000)\n      }\n      catch {\n         setError(true)\n         setStart(false)\n      }\n    }\n    poll()\n    return () => {\n      cancelled.current = true\n      clearTimeout(timer)\n    }\n  },[start])\n\n  const onRetry = () => {\n    setError(false)\n    setStart(true)\n  }\n  return (\n    <div>\n      <p data-testid=\"status\">{status}</p>\n      <button>중지</button>\n      {\n        error && <>\n          <p role=\"alert\">오류가 발생했습니다</p>\n          <button onClick={onRetry}>다시 시도</button>\n        </>\n      }\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T12:41:16.541Z",
+        "seconds": 501,
+        "passed": false,
+        "failed": [
+          {
+            "name": "중지하면 응답이 와도 다음 호출을 예약하지 않는다",
+            "message": "호출 횟수 기대: 2 / 실제: 3"
+          }
+        ],
+        "code": "import {useEffect, useState, useRef} from \"react\"\n\ntype Props = { fetchStatus: () => Promise<string> };\n\nexport default function App({ fetchStatus }: Props) {\n\n  const [status,setStatus] = useState(\"대기 중\")\n  const [error, setError] = useState(false)\n  const [start, setStart] = useState(true)\n  const cancelled = useRef(false)\n\n\n  useEffect(()=> {\n\n\n    console.log(cancelled.current)\n\n    if(cancelled.current) return\n    let timer;\n\n    async function poll () {\n      \n      try {\n          const result = await fetchStatus()\n          setStatus(result)\n          if(result === \"done\") {\n            setStart(false)\n          } else timer = setTimeout(poll, 2000)\n      }\n      catch {\n         setError(true)\n         setStart(false)\n      }\n    }\n    poll()\n    return () => {\n      cancelled.current = true\n      clearTimeout(timer)\n    }\n  },[start])\n\n  const onRetry = () => {\n    setError(false)\n    setStart(true)\n    cancelled.current = false\n  }\n  return (\n    <div>\n      <p data-testid=\"status\">{status}</p>\n      <button>중지</button>\n      {\n        error && <>\n          <p role=\"alert\">오류가 발생했습니다</p>\n          <button onClick={onRetry}>다시 시도</button>\n        </>\n      }\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T12:41:39.703Z",
+        "seconds": 524,
+        "passed": false,
+        "failed": [
+          {
+            "name": "중지하면 응답이 와도 다음 호출을 예약하지 않는다",
+            "message": "호출 횟수 기대: 2 / 실제: 3"
+          }
+        ],
+        "code": "import {useEffect, useState, useRef} from \"react\"\n\ntype Props = { fetchStatus: () => Promise<string> };\n\nexport default function App({ fetchStatus }: Props) {\n\n  const [status,setStatus] = useState(\"대기 중\")\n  const [error, setError] = useState(false)\n  const [start, setStart] = useState(true)\n  const cancelled = useRef(false)\n\n\n  useEffect(()=> {\n\n    if(cancelled.current) return\n    let timer;\n\n    async function poll () {\n      \n      try {\n          const result = await fetchStatus()\n          setStatus(result)\n          if(result === \"done\") {\n            setStart(false)\n          } else timer = setTimeout(poll, 2000)\n      }\n      catch {\n         setError(true)\n         setStart(false)\n      }\n    }\n    poll()\n    return () => {\n      cancelled.current = true\n      clearTimeout(timer)\n    }\n  },[start])\n\n  const onRetry = () => {\n    setError(false)\n    setStart(true)\n    cancelled.current = false\n  }\n  return (\n    <div>\n      <p data-testid=\"status\">{status}</p>\n      <button onClick={() => setStart(false)}>중지</button>\n      {\n        error && <>\n          <p role=\"alert\">오류가 발생했습니다</p>\n          <button onClick={onRetry}>다시 시도</button>\n        </>\n      }\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T12:41:54.564Z",
+        "seconds": 539,
+        "passed": false,
+        "failed": [
+          {
+            "name": "중지하면 응답이 와도 다음 호출을 예약하지 않는다",
+            "message": "호출 횟수 기대: 2 / 실제: 3"
+          }
+        ],
+        "code": "import {useEffect, useState, useRef} from \"react\"\n\ntype Props = { fetchStatus: () => Promise<string> };\n\nexport default function App({ fetchStatus }: Props) {\n\n  const [status,setStatus] = useState(\"대기 중\")\n  const [error, setError] = useState(false)\n  const [start, setStart] = useState(true)\n  const cancelled = useRef(false)\n\n\n  useEffect(()=> {\n\n    if(cancelled.current || !start) return\n    let timer;\n\n    async function poll () {\n      \n      try {\n          const result = await fetchStatus()\n          setStatus(result)\n          if(result === \"done\") {\n            setStart(false)\n          } else timer = setTimeout(poll, 2000)\n      }\n      catch {\n         setError(true)\n         setStart(false)\n      }\n    }\n    poll()\n    return () => {\n      cancelled.current = true\n      clearTimeout(timer)\n    }\n  },[start])\n\n  const onRetry = () => {\n    setError(false)\n    setStart(true)\n    cancelled.current = false\n  }\n  return (\n    <div>\n      <p data-testid=\"status\">{status}</p>\n      <button onClick={() => setStart(false)}>중지</button>\n      {\n        error && <>\n          <p role=\"alert\">오류가 발생했습니다</p>\n          <button onClick={onRetry}>다시 시도</button>\n        </>\n      }\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T12:43:56.367Z",
+        "seconds": 660,
+        "passed": false,
+        "failed": [
+          {
+            "name": "응답을 보여 주고 2초 뒤에 다시 호출한다",
+            "message": "호출 횟수 기대: 2 / 실제: 1"
+          },
+          {
+            "name": "다시 시도하면 바로 호출하고 폴링을 이어 간다",
+            "message": "호출 횟수 기대: 2 / 실제: 1"
+          },
+          {
+            "name": "중지하면 응답이 와도 다음 호출을 예약하지 않는다",
+            "message": "Cannot read properties of undefined (reading 'resolve')"
+          }
+        ],
+        "code": "import {useEffect, useState, useRef} from \"react\"\n\ntype Props = { fetchStatus: () => Promise<string> };\n\nexport default function App({ fetchStatus }: Props) {\n\n  const [status,setStatus] = useState(\"대기 중\")\n  const [error, setError] = useState(false)\n  const [start, setStart] = useState(true)\n  const cancelled = useRef(false)\n\n\n  useEffect(()=> {\n\n    let timer;\n\n    async function poll () {\n      if(cancelled.current || !start) return\n      try {\n          const result = await fetchStatus()\n          setStatus(result)\n          if(result === \"done\") {\n            setStart(false)\n          } else timer = setTimeout(poll, 2000)\n          cancelled.current = true\n      }\n      catch {\n         setError(true)\n         setStart(false)\n      }\n    }\n    poll()\n    return () => {\n      cancelled.current = true\n      clearTimeout(timer)\n    }\n  },[start])\n\n  const onRetry = () => {\n    setError(false)\n    setStart(true)\n    cancelled.current = false\n  }\n  return (\n    <div>\n      <p data-testid=\"status\">{status}</p>\n      <button onClick={() => setStart(false)}>중지</button>\n      {\n        error && <>\n          <p role=\"alert\">오류가 발생했습니다</p>\n          <button onClick={onRetry}>다시 시도</button>\n        </>\n      }\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T12:44:32.393Z",
+        "seconds": 696,
+        "passed": false,
+        "failed": [
+          {
+            "name": "응답을 보여 주고 2초 뒤에 다시 호출한다",
+            "message": "호출 횟수 기대: 2 / 실제: 1"
+          },
+          {
+            "name": "다시 시도하면 바로 호출하고 폴링을 이어 간다",
+            "message": "호출 횟수 기대: 3 / 실제: 2"
+          },
+          {
+            "name": "중지하면 응답이 와도 다음 호출을 예약하지 않는다",
+            "message": "Cannot read properties of undefined (reading 'resolve')"
+          }
+        ],
+        "code": "import {useEffect, useState, useRef} from \"react\"\n\ntype Props = { fetchStatus: () => Promise<string> };\n\nexport default function App({ fetchStatus }: Props) {\n\n  const [status,setStatus] = useState(\"대기 중\")\n  const [error, setError] = useState(false)\n  const [start, setStart] = useState(true)\n  const cancelled = useRef(false)\n\n\n  useEffect(()=> {\n\n    if(cancelled.current || !start) return\n    let timer;\n    async function poll () {\n      try {\n         if(cancelled.current || !start) return\n          const result = await fetchStatus()\n          setStatus(result)\n          if(result === \"done\") {\n            setStart(false)\n          } else timer = setTimeout(poll, 2000)\n          cancelled.current = true\n      }\n      catch {\n         setError(true)\n         setStart(false)\n      }\n    }\n    poll()\n    return () => {\n      cancelled.current = true\n      clearTimeout(timer)\n    }\n  },[start])\n\n  const onRetry = () => {\n    setError(false)\n    setStart(true)\n    cancelled.current = false\n  }\n  return (\n    <div>\n      <p data-testid=\"status\">{status}</p>\n      <button onClick={() => setStart(false)}>중지</button>\n      {\n        error && <>\n          <p role=\"alert\">오류가 발생했습니다</p>\n          <button onClick={onRetry}>다시 시도</button>\n        </>\n      }\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T12:44:39.309Z",
+        "seconds": 703,
+        "passed": false,
+        "failed": [
+          {
+            "name": "중지하면 응답이 와도 다음 호출을 예약하지 않는다",
+            "message": "호출 횟수 기대: 2 / 실제: 3"
+          }
+        ],
+        "code": "import {useEffect, useState, useRef} from \"react\"\n\ntype Props = { fetchStatus: () => Promise<string> };\n\nexport default function App({ fetchStatus }: Props) {\n\n  const [status,setStatus] = useState(\"대기 중\")\n  const [error, setError] = useState(false)\n  const [start, setStart] = useState(true)\n  const cancelled = useRef(false)\n\n\n  useEffect(()=> {\n\n    if(cancelled.current || !start) return\n    let timer;\n    async function poll () {\n      try {\n          const result = await fetchStatus()\n          setStatus(result)\n          if(result === \"done\") {\n            setStart(false)\n          } else timer = setTimeout(poll, 2000)\n          cancelled.current = true\n      }\n      catch {\n         setError(true)\n         setStart(false)\n      }\n    }\n    poll()\n    return () => {\n      cancelled.current = true\n      clearTimeout(timer)\n    }\n  },[start])\n\n  const onRetry = () => {\n    setError(false)\n    setStart(true)\n    cancelled.current = false\n  }\n  return (\n    <div>\n      <p data-testid=\"status\">{status}</p>\n      <button onClick={() => setStart(false)}>중지</button>\n      {\n        error && <>\n          <p role=\"alert\">오류가 발생했습니다</p>\n          <button onClick={onRetry}>다시 시도</button>\n        </>\n      }\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T12:45:07.380Z",
+        "seconds": 731,
+        "passed": false,
+        "failed": [
+          {
+            "name": "중지하면 응답이 와도 다음 호출을 예약하지 않는다",
+            "message": "호출 횟수 기대: 2 / 실제: 3"
+          }
+        ],
+        "code": "import {useEffect, useState, useRef} from \"react\"\n\ntype Props = { fetchStatus: () => Promise<string> };\n\nexport default function App({ fetchStatus }: Props) {\n\n  const [status,setStatus] = useState(\"대기 중\")\n  const [error, setError] = useState(false)\n  const [start, setStart] = useState(true)\n  const cancelled = useRef(false)\n\n\n  useEffect(()=> {\n\n    if(cancelled.current || !start) return\n    let timer;\n    async function poll () {\n      try {\n          if(!start) return;\n          const result = await fetchStatus()\n          setStatus(result)\n          if(result === \"done\") {\n            setStart(false)\n          } else timer = setTimeout(poll, 2000)\n          cancelled.current = true\n      }\n      catch {\n         setError(true)\n         setStart(false)\n      }\n    }\n    poll()\n    return () => {\n      cancelled.current = true\n      clearTimeout(timer)\n    }\n  },[start])\n\n  const onRetry = () => {\n    setError(false)\n    setStart(true)\n    cancelled.current = false\n  }\n  return (\n    <div>\n      <p data-testid=\"status\">{status}</p>\n      <button onClick={() => setStart(false)}>중지</button>\n      {\n        error && <>\n          <p role=\"alert\">오류가 발생했습니다</p>\n          <button onClick={onRetry}>다시 시도</button>\n        </>\n      }\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T12:47:21.421Z",
+        "seconds": 865,
+        "passed": true,
+        "failed": [],
+        "code": "import {useEffect, useState, useRef} from \"react\"\n\ntype Props = { fetchStatus: () => Promise<string> };\n\nexport default function App({ fetchStatus }: Props) {\n\n  const [status,setStatus] = useState(\"대기 중\")\n  const [error, setError] = useState(false)\n  const [start, setStart] = useState(true)\n\n\n  useEffect(()=> {\n\n    if(!start) return\n    let cancelled = false\n    let timer;\n    async function poll () {\n      try {\n          const result = await fetchStatus()\n          setStatus(result)\n          if(cancelled) return;\n          if(result === \"done\") {\n            setStart(false)\n          } else timer = setTimeout(poll, 2000)\n      }\n      catch {\n         setError(true)\n         setStart(false)\n      }\n    }\n    poll()\n    return () => {\n      cancelled = true\n      clearTimeout(timer)\n    }\n  },[start])\n\n  const onRetry = () => {\n    setError(false)\n    setStart(true)\n  }\n  return (\n    <div>\n      <p data-testid=\"status\">{status}</p>\n      <button onClick={() => setStart(false)}>중지</button>\n      {\n        error && <>\n          <p role=\"alert\">오류가 발생했습니다</p>\n          <button onClick={onRetry}>다시 시도</button>\n        </>\n      }\n    </div>\n  );\n}\n"
+      }
+    ]
+  },
+  {
+    "id": "upload-queue-223605",
+    "problemId": "upload-queue",
+    "title": "동시 2개 제한 업로드 큐",
+    "category": "이펙트와 비동기",
+    "limitSeconds": 1800,
+    "passed": false,
+    "stuck": "",
+    "sawSolution": false,
+    "attempts": [
+      {
+        "at": "2027-01-01T13:36:05.686Z",
+        "seconds": 36,
+        "passed": false,
+        "failed": [
+          {
+            "name": "처음에는 모두 대기이고 업로드하지 않는다",
+            "message": "기대: [\"a.png: 대기\",\"b.png: 대기\",\"c.png: 대기\",\"d.png: 대기\"] / 실제: [\"a.png : 대기\",\"b.png : 대기\",\"c.png : 대기\",\"d.png : 대기\"]"
+          },
+          {
+            "name": "시작하면 앞의 2개만 업로드하고 버튼이 꺼진다",
+            "message": "기대: [\"a.png: 0%\",\"b.png: 0%\",\"c.png: 대기\",\"d.png: 대기\"] / 실제: [\"a.png : 대기\",\"b.png : 대기\",\"c.png : 대기\",\"d.png : 대기\"]"
+          },
+          {
+            "name": "진행률을 보여 준다",
+            "message": "기대: \"b.png: 40%\" / 실제: \"b.png : 40\""
+          },
+          {
+            "name": "하나가 끝나면 다음 파일을 시작한다",
+            "message": "기대: [\"a.png: 0%\",\"b.png: 완료\",\"c.png: 0%\",\"d.png: 대기\"] / 실제: [\"a.png : 대기\",\"b.png : 대기\",\"c.png : 대기\",\"d.png : 대기\"]"
+          },
+          {
+            "name": "실패해도 실패로 표시하고 다음 파일을 시작한다",
+            "message": "기대: \"a.png: 실패\" / 실제: \"a.png : 실패\""
+          },
+          {
+            "name": "동시에 2개를 넘지 않고, 모두 끝나면 안내한다",
+            "message": "Cannot read properties of undefined (reading 'resolve')"
+          }
+        ],
+        "code": "import {useState,useEffect} from \"react\"\n\ntype Props = {\n  files: string[];\n  upload: (name: string, onProgress: (percent: number) => void) => Promise<void>;\n};\n\n\ntype File = {\n  name: string\n  status : string\n}\n\nexport default function App({ files, upload }: Props) {\n  const [fileList,setFileList] = useState<File[]>(() => files.map(file => ({name: file, status: \"대기\"})))\n  const [uploadList,setUploadList] = useState<string[]>([])\n  const [start, setStart] = useState(false)\n  \n\n  useEffect(()=> {\n    if(uploadList.length === 0) return;\n      for(const file of uploadList)\n      {\n          upload(file, (percent) => {\n            setFileList(prev => prev.map(p => p.name !== file ? p : {name : file, status : percent === 100 ? \"성공\" : `${percent}`}))\n          }).catch(() => {\n            setFileList(prev => prev.map(p => p.name !== file ? p : {name : file, status : '실패'}))\n          })\n      }\n  },[uploadList])\n\n  useEffect(()=> {\n    const contains = fileList.filter(file => uploadList.includes(file.name))\n    if(uploadList.length > 0 && start && contains.every((file) => file.status === \"성공\" || file.status === \"실패\")){\n     \n      setUploadList(fileList.filter((file) => file.status !== \"실패\" && file.status !== \"성공\").slice(0,2).map(file => file.name))\n    }\n  },[fileList])\n\n  useEffect(()=> {\n    if(start)\n    setUploadList(files.slice(0,2))\n  },[start])\n\n  const done = fileList.every((file) => file.status === \"성공\" || file.status === \"실패\")\n  return (\n    <div>\n      <button onClick={() => setStart(true)}>업로드 시작</button>\n      <ul>\n        {fileList.map((file) => (\n          <li key={file.name}>{`${file.name} : ${file.status}`}</li>\n        ))}\n      </ul>\n      {done && <p>모두 끝났습니다.</p>}\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T13:36:18.338Z",
+        "seconds": 48,
+        "passed": false,
+        "failed": [
+          {
+            "name": "시작하면 앞의 2개만 업로드하고 버튼이 꺼진다",
+            "message": "기대: [\"a.png: 0%\",\"b.png: 0%\",\"c.png: 대기\",\"d.png: 대기\"] / 실제: [\"a.png: 대기\",\"b.png: 대기\",\"c.png: 대기\",\"d.png: 대기\"]"
+          },
+          {
+            "name": "진행률을 보여 준다",
+            "message": "기대: \"b.png: 40%\" / 실제: \"b.png: 40\""
+          },
+          {
+            "name": "하나가 끝나면 다음 파일을 시작한다",
+            "message": "기대: [\"a.png: 0%\",\"b.png: 완료\",\"c.png: 0%\",\"d.png: 대기\"] / 실제: [\"a.png: 대기\",\"b.png: 대기\",\"c.png: 대기\",\"d.png: 대기\"]"
+          },
+          {
+            "name": "실패해도 실패로 표시하고 다음 파일을 시작한다",
+            "message": "기대: \"c.png: 0%\" / 실제: \"c.png: 대기\""
+          },
+          {
+            "name": "동시에 2개를 넘지 않고, 모두 끝나면 안내한다",
+            "message": "Cannot read properties of undefined (reading 'resolve')"
+          }
+        ],
+        "code": "import {useState,useEffect} from \"react\"\n\ntype Props = {\n  files: string[];\n  upload: (name: string, onProgress: (percent: number) => void) => Promise<void>;\n};\n\n\ntype File = {\n  name: string\n  status : string\n}\n\nexport default function App({ files, upload }: Props) {\n  const [fileList,setFileList] = useState<File[]>(() => files.map(file => ({name: file, status: \"대기\"})))\n  const [uploadList,setUploadList] = useState<string[]>([])\n  const [start, setStart] = useState(false)\n  \n\n  useEffect(()=> {\n    if(uploadList.length === 0) return;\n      for(const file of uploadList)\n      {\n          upload(file, (percent) => {\n            setFileList(prev => prev.map(p => p.name !== file ? p : {name : file, status : percent === 100 ? \"성공\" : `${percent}`}))\n          }).catch(() => {\n            setFileList(prev => prev.map(p => p.name !== file ? p : {name : file, status : '실패'}))\n          })\n      }\n  },[uploadList])\n\n  useEffect(()=> {\n    const contains = fileList.filter(file => uploadList.includes(file.name))\n    if(uploadList.length > 0 && start && contains.every((file) => file.status === \"성공\" || file.status === \"실패\")){\n     \n      setUploadList(fileList.filter((file) => file.status !== \"실패\" && file.status !== \"성공\").slice(0,2).map(file => file.name))\n    }\n  },[fileList])\n\n  useEffect(()=> {\n    if(start)\n    setUploadList(files.slice(0,2))\n  },[start])\n\n  const done = fileList.every((file) => file.status === \"성공\" || file.status === \"실패\")\n  return (\n    <div>\n      <button onClick={() => setStart(true)}>업로드 시작</button>\n      <ul>\n        {fileList.map((file) => (\n          <li key={file.name}>{`${file.name}: ${file.status}`}</li>\n        ))}\n      </ul>\n      {done && <p>모두 끝났습니다.</p>}\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T13:37:18.094Z",
+        "seconds": 108,
+        "passed": false,
+        "failed": [
+          {
+            "name": "시작하면 앞의 2개만 업로드하고 버튼이 꺼진다",
+            "message": "기대: [\"a.png: 0%\",\"b.png: 0%\",\"c.png: 대기\",\"d.png: 대기\"] / 실제: [\"a.png: 대기\",\"b.png: 대기\",\"c.png: 대기\",\"d.png: 대기\"]"
+          },
+          {
+            "name": "진행률을 보여 준다",
+            "message": "기대: \"b.png: 40%\" / 실제: \"b.png: 40\""
+          },
+          {
+            "name": "하나가 끝나면 다음 파일을 시작한다",
+            "message": "기대: [\"a.png: 0%\",\"b.png: 완료\",\"c.png: 0%\",\"d.png: 대기\"] / 실제: [\"a.png: 대기\",\"b.png: 대기\",\"c.png: 대기\",\"d.png: 대기\"]"
+          },
+          {
+            "name": "실패해도 실패로 표시하고 다음 파일을 시작한다",
+            "message": "기대: \"c.png: 0%\" / 실제: \"c.png: 대기\""
+          },
+          {
+            "name": "동시에 2개를 넘지 않고, 모두 끝나면 안내한다",
+            "message": "Cannot read properties of undefined (reading 'resolve')"
+          }
+        ],
+        "code": "import {useState,useEffect} from \"react\"\n\ntype Props = {\n  files: string[];\n  upload: (name: string, onProgress: (percent: number) => void) => Promise<void>;\n};\n\n\ntype File = {\n  name: string\n  status : string\n}\n\nexport default function App({ files, upload }: Props) {\n  const [fileList,setFileList] = useState<File[]>(() => files.map(file => ({name: file, status: \"대기\"})))\n  const [uploadList,setUploadList] = useState<string[]>([])\n  const [start, setStart] = useState(false)\n  \n\n  useEffect(()=> {\n    if(uploadList.length === 0) return;\n      for(const file of uploadList)\n      {\n          upload(file, (percent) => {\n            setFileList(prev => prev.map(p => p.name !== file ? p : {name : file, status : percent === 100 ? \"성공\" : `${percent}`}))\n          }).catch(() => {\n            setFileList(prev => prev.map(p => p.name !== file ? p : {name : file, status : '실패'}))\n          })\n      }\n  },[uploadList])\n\n  useEffect(()=> {\n    const contains = fileList.filter(file => uploadList.includes(file.name))\n    if(uploadList.length > 0 && start && contains.every((file) => file.status === \"성공\" || file.status === \"실패\")){\n     \n      setUploadList(fileList.filter((file) => file.status !== \"실패\" && file.status !== \"성공\").slice(0,2).map(file => file.name))\n    }\n  },[fileList])\n\n  useEffect(()=> {\n    if(start)\n    setUploadList(files.slice(0,2))\n  },[start])\n\n  const done = fileList.every((file) => file.status === \"성공\" || file.status === \"실패\")\n  return (\n    <div>\n      <button disabled={start} onClick={() => setStart(true)}>업로드 시작</button>\n      <ul>\n        {fileList.map((file) => (\n          <li key={file.name}>{`${file.name}: ${file.status}`}</li>\n        ))}\n      </ul>\n      {done && <p>모두 끝났습니다.</p>}\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T13:38:13.554Z",
+        "seconds": 164,
+        "passed": false,
+        "failed": [
+          {
+            "name": "시작하면 앞의 2개만 업로드하고 버튼이 꺼진다",
+            "message": "기대: [\"a.png: 0%\",\"b.png: 0%\",\"c.png: 대기\",\"d.png: 대기\"] / 실제: [\"a.png: 대기\",\"b.png: 대기\",\"c.png: 대기\",\"d.png: 대기\"]"
+          },
+          {
+            "name": "하나가 끝나면 다음 파일을 시작한다",
+            "message": "기대: [\"a.png: 0%\",\"b.png: 완료\",\"c.png: 0%\",\"d.png: 대기\"] / 실제: [\"a.png: 대기\",\"b.png: 대기\",\"c.png: 대기\",\"d.png: 대기\"]"
+          },
+          {
+            "name": "실패해도 실패로 표시하고 다음 파일을 시작한다",
+            "message": "기대: \"c.png: 0%\" / 실제: \"c.png: 대기\""
+          },
+          {
+            "name": "동시에 2개를 넘지 않고, 모두 끝나면 안내한다",
+            "message": "Cannot read properties of undefined (reading 'resolve')"
+          }
+        ],
+        "code": "import {useState,useEffect} from \"react\"\n\ntype Props = {\n  files: string[];\n  upload: (name: string, onProgress: (percent: number) => void) => Promise<void>;\n};\n\n\ntype File = {\n  name: string\n  status : string\n}\n\nexport default function App({ files, upload }: Props) {\n  const [fileList,setFileList] = useState<File[]>(() => files.map(file => ({name: file, status: \"대기\"})))\n  const [uploadList,setUploadList] = useState<string[]>([])\n  const [start, setStart] = useState(false)\n  \n\n  useEffect(()=> {\n    if(uploadList.length === 0) return;\n      for(const file of uploadList)\n      {\n          upload(file, (percent) => {\n            setFileList(prev => prev.map(p => p.name !== file ? p : {name : file, status : percent === 100 ? \"성공\" : `${percent}%`}))\n          }).catch(() => {\n            setFileList(prev => prev.map(p => p.name !== file ? p : {name : file, status : '실패'}))\n          })\n      }\n  },[uploadList])\n\n  useEffect(()=> {\n    const contains = fileList.filter(file => uploadList.includes(file.name))\n    if(uploadList.length > 0 && start && contains.every((file) => file.status === \"성공\" || file.status === \"실패\")){\n     \n      setUploadList(fileList.filter((file) => file.status !== \"실패\" && file.status !== \"성공\").slice(0,2).map(file => file.name))\n    }\n  },[fileList])\n\n  useEffect(()=> {\n    if(start)\n    setUploadList(files.slice(0,2))\n  },[start])\n\n  const done = fileList.every((file) => file.status === \"성공\" || file.status === \"실패\")\n  return (\n    <div>\n      <button disabled={start} onClick={() => setStart(true)}>업로드 시작</button>\n      <ul>\n        {fileList.map((file) => (\n          <li key={file.name}>{`${file.name}: ${file.status}`}</li>\n        ))}\n      </ul>\n      {done && <p>모두 끝났습니다.</p>}\n    </div>\n  );\n}\n"
+      }
+    ]
+  },
+  {
+    "id": "upload-queue-225925",
+    "problemId": "upload-queue",
+    "title": "동시 2개 제한 업로드 큐",
+    "category": "이펙트와 비동기",
+    "limitSeconds": 1800,
+    "passed": false,
+    "stuck": "",
+    "sawSolution": true,
+    "attempts": [
+      {
+        "at": "2027-01-01T13:59:25.070Z",
+        "seconds": 450,
+        "passed": false,
+        "failed": [
+          {
+            "name": "시작하면 앞의 2개만 업로드하고 버튼이 꺼진다",
+            "message": "기대: [\"a.png: 0%\",\"b.png: 0%\",\"c.png: 대기\",\"d.png: 대기\"] / 실제: [\"a.png: 대기\",\"b.png: 대기\",\"c.png: 대기\",\"d.png: 대기\"]"
+          },
+          {
+            "name": "하나가 끝나면 다음 파일을 시작한다",
+            "message": "기대: [\"a.png: 0%\",\"b.png: 완료\",\"c.png: 0%\",\"d.png: 대기\"] / 실제: [\"a.png: 대기\",\"b.png: 대기\",\"c.png: 대기\",\"d.png: 대기\"]"
+          },
+          {
+            "name": "실패해도 실패로 표시하고 다음 파일을 시작한다",
+            "message": "기대: \"c.png: 0%\" / 실제: \"c.png: 대기\""
+          },
+          {
+            "name": "동시에 2개를 넘지 않고, 모두 끝나면 안내한다",
+            "message": "Cannot read properties of undefined (reading 'resolve')"
+          }
+        ],
+        "code": "import {useState,useEffect,useRef} from \"react\"\n\ntype Props = {\n  files: string[];\n  upload: (name: string, onProgress: (percent: number) => void) => Promise<void>;\n};\n\n\ntype File = {\n  name: string\n  status : string\n}\n\nexport default function App({ files, upload }: Props) {\n  const [fileList,setFileList] = useState<File[]>(() => files.map(file => ({name: file, status: \"대기\"})))\n  const [start, setStart] = useState(false)\n  const [uploadList,setUploadList] = useState<File[]>([])\n  const currentIndex = useRef(0)\n  \n  useEffect(()=> {\n    if(start){\n      for(const index of [0,1])\n        onUpload(files[index])\n        currentIndex.current = 1\n    }\n  },[start])\n\n\n  const onUpload = (file: string) => {\n      if(!file) return;\n    \n    upload(file, (percent) => {\n      if(percent === 100){\n        if(currentIndex.current < files.length){\n          onUpload(files[++currentIndex.current])\n        }\n      }\n            setFileList(prev => prev.map(p => p.name !== file ? p : {name : file, status : percent === 100 ? \"성공\" : `${percent}%`}))\n          }).catch(() => {\n           if(currentIndex.current < files.length)\n            onUpload(files[++currentIndex.current])\n            setFileList(prev => prev.map(p => p.name !== file ? p : {name : file, status : '실패'}))\n          })\n  }\n\n  const done = fileList.every((file) => file.status === \"성공\" || file.status === \"실패\")\n  return (\n    <div>\n      <button disabled={start} onClick={() => setStart(true)}>업로드 시작</button>\n      <ul>\n        {fileList.map((file) => (\n          <li key={file.name}>{`${file.name}: ${file.status}`}</li>\n        ))}\n      </ul>\n      {done && <p>모두 끝났습니다.</p>}\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T14:01:06.055Z",
+        "seconds": 551,
+        "passed": false,
+        "failed": [
+          {
+            "name": "하나가 끝나면 다음 파일을 시작한다",
+            "message": "기대: [\"a.png: 0%\",\"b.png: 완료\",\"c.png: 0%\",\"d.png: 대기\"] / 실제: [\"a.png: 0%\",\"b.png: 0%\",\"c.png: 대기\",\"d.png: 대기\"]"
+          },
+          {
+            "name": "동시에 2개를 넘지 않고, 모두 끝나면 안내한다",
+            "message": "Cannot read properties of undefined (reading 'resolve')"
+          }
+        ],
+        "code": "import {useState,useEffect,useRef} from \"react\"\n\ntype Props = {\n  files: string[];\n  upload: (name: string, onProgress: (percent: number) => void) => Promise<void>;\n};\n\n\ntype File = {\n  name: string\n  status : string\n}\n\nexport default function App({ files, upload }: Props) {\n  const [fileList,setFileList] = useState<File[]>(() => files.map(file => ({name: file, status: \"대기\"})))\n  const [start, setStart] = useState(false)\n  const [uploadList,setUploadList] = useState<File[]>([])\n  const currentIndex = useRef(0)\n  \n  useEffect(()=> {\n    if(start){\n      for(const index of [0,1])\n        onUpload(files[index])\n        currentIndex.current = 1\n    }\n  },[start])\n\n\n  const onUpload = (file: string) => {\n      if(!file) return;\n\n    if(file){\n      setFileList(prev => prev.map(p => p.name !== file ? p : {name : file, status : `0%`}))\n    }\n    upload(file, (percent) => {\n      if(percent === 100){\n        if(currentIndex.current < files.length){\n          onUpload(files[++currentIndex.current])\n        }\n      }\n            setFileList(prev => prev.map(p => p.name !== file ? p : {name : file, status : percent === 100 ? \"성공\" : `${percent}%`}))\n          }).catch(() => {\n           if(currentIndex.current < files.length)\n            onUpload(files[++currentIndex.current])\n            setFileList(prev => prev.map(p => p.name !== file ? p : {name : file, status : '실패'}))\n          })\n  }\n\n  const done = fileList.every((file) => file.status === \"성공\" || file.status === \"실패\")\n  return (\n    <div>\n      <button disabled={start} onClick={() => setStart(true)}>업로드 시작</button>\n      <ul>\n        {fileList.map((file) => (\n          <li key={file.name}>{`${file.name}: ${file.status}`}</li>\n        ))}\n      </ul>\n      {done && <p>모두 끝났습니다.</p>}\n    </div>\n  );\n}\n"
+      }
+    ]
+  },
+  {
+    "id": "upload-queue-232005",
+    "problemId": "upload-queue",
+    "title": "동시 2개 제한 업로드 큐",
+    "category": "이펙트와 비동기",
+    "limitSeconds": 1800,
+    "passed": true,
+    "stuck": "",
+    "sawSolution": false,
+    "attempts": [
+      {
+        "at": "2027-01-01T14:20:05.976Z",
+        "seconds": 518,
+        "passed": false,
+        "failed": [
+          {
+            "name": "시작하면 앞의 2개만 업로드하고 버튼이 꺼진다",
+            "message": "기대: true / 실제: false"
+          },
+          {
+            "name": "동시에 2개를 넘지 않고, 모두 끝나면 안내한다",
+            "message": "Unable to find an element with the text: 모두 끝났습니다. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+          }
+        ],
+        "code": "import {useState, useEffect} from \"react\"\n\ntype Props = {\n  files: string[];\n  upload: (name: string, onProgress: (percent: number) => void) => Promise<void>;\n};\n\n\ntype Status = \"대기\" | \"완료\" | number | \"실패\"\n\nexport default function App({ files, upload }: Props) {\n\n  const [statuses, setStatuses] = useState<Record<string,string>>({})\n  const [start, setStart] = useState(false)\n\n  const setStatus = (name: string, status : Status) => {\n    setStatuses(prev => ({...prev, [name] : status}))\n  }\n\n\n\n  useEffect(() => {\n\n    if(!start) return;\n    \n    let next = 0\n    async function worker () {\n      while(next < files.length){\n        const name = files[next++]\n        setStatus(name, 0)\n        try {\n          await upload(name, (percent) => {\n            setStatus(name, percent)\n          })\n            setStatus(name, '완료')\n        }\n        catch {\n            setStatus(name, '실패')\n        }\n      }\n    }\n\n    worker()\n    worker()\n    \n  },[start])\n\n\n\n  const status = (name : string) => typeof statuses[name] === 'number' ? `${statuses[name]}%` : statuses[name]\n  \n  return (\n    <div>\n      <button onClick={() => setStart(true)} >업로드 시작</button>\n      <ul>\n        {files.map((name) => (\n          <li key={name}>{name + \": \" + (status(name) || \"대기\")}</li>\n        ))}\n      </ul>\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T14:22:32.805Z",
+        "seconds": 665,
+        "passed": false,
+        "failed": [
+          {
+            "name": "동시에 2개를 넘지 않고, 모두 끝나면 안내한다",
+            "message": "Unable to find an element with the text: 모두 끝났습니다. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+          }
+        ],
+        "code": "import {useState, useEffect} from \"react\"\n\ntype Props = {\n  files: string[];\n  upload: (name: string, onProgress: (percent: number) => void) => Promise<void>;\n};\n\n\ntype Status = \"대기\" | \"완료\" | number | \"실패\"\n\nexport default function App({ files, upload }: Props) {\n\n  const [statuses, setStatuses] = useState<Record<string,string>>({})\n  const [start, setStart] = useState(false)\n\n  const setStatus = (name: string, status : Status) => {\n    setStatuses(prev => ({...prev, [name] : status}))\n  }\n\n\n\n  useEffect(() => {\n\n    if(!start) return;\n    \n    let next = 0\n    async function worker () {\n      while(next < files.length){\n        const name = files[next++]\n        setStatus(name, 0)\n        try {\n          await upload(name, (percent) => {\n            setStatus(name, percent)\n          })\n            setStatus(name, '완료')\n        }\n        catch {\n            setStatus(name, '실패')\n        }\n      }\n    }\n\n    worker()\n    worker()\n    \n  },[start])\n\n\n\n  const status = (name : string) => typeof statuses[name] === 'number' ? `${statuses[name]}%` : statuses[name]\n  const done = files.every(name => statuses[name] === '성공' || statuses[name] === '실패')\n  return (\n    <div>\n      <button disabled={start} onClick={() => setStart(true)} >업로드 시작</button>\n      <ul>\n        {files.map((name) => (\n          <li key={name}>{name + \": \" + (status(name) || \"대기\")}</li>\n        ))}\n      </ul>\n      {done && <p>모두 끝났습니다</p>}\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T14:22:44.792Z",
+        "seconds": 677,
+        "passed": false,
+        "failed": [
+          {
+            "name": "동시에 2개를 넘지 않고, 모두 끝나면 안내한다",
+            "message": "Unable to find an element with the text: 모두 끝났습니다. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+          }
+        ],
+        "code": "import {useState, useEffect} from \"react\"\n\ntype Props = {\n  files: string[];\n  upload: (name: string, onProgress: (percent: number) => void) => Promise<void>;\n};\n\n\ntype Status = \"대기\" | \"완료\" | number | \"실패\"\n\nexport default function App({ files, upload }: Props) {\n\n  const [statuses, setStatuses] = useState<Record<string,string>>({})\n  const [start, setStart] = useState(false)\n\n  const setStatus = (name: string, status : Status) => {\n    setStatuses(prev => ({...prev, [name] : status}))\n  }\n\n\n\n  useEffect(() => {\n\n    if(!start) return;\n    \n    let next = 0\n    async function worker () {\n      while(next < files.length){\n        const name = files[next++]\n        setStatus(name, 0)\n        try {\n          await upload(name, (percent) => {\n            setStatus(name, percent)\n          })\n            setStatus(name, '완료')\n        }\n        catch {\n            setStatus(name, '실패')\n        }\n      }\n    }\n\n    worker()\n    worker()\n    \n  },[start])\n\n\n\n  const status = (name : string) => typeof statuses[name] === 'number' ? `${statuses[name]}%` : statuses[name]\n  const done = files.every(name => statuses[name] === '성공' || statuses[name] === '실패')\n  return (\n    <div>\n      <button disabled={start} onClick={() => setStart(true)} >업로드 시작</button>\n      <ul>\n        {files.map((name) => (\n          <li key={name}>{name + \": \" + (status(name) || \"대기\")}</li>\n        ))}\n      </ul>\n      {done && <p>모두 끝났습니다.</p>}\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T14:23:26.063Z",
+        "seconds": 718,
+        "passed": false,
+        "failed": [
+          {
+            "name": "동시에 2개를 넘지 않고, 모두 끝나면 안내한다",
+            "message": "Unable to find an element with the text: 모두 끝났습니다. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+          }
+        ],
+        "code": "import {useState, useEffect} from \"react\"\n\ntype Props = {\n  files: string[];\n  upload: (name: string, onProgress: (percent: number) => void) => Promise<void>;\n};\n\n\ntype Status = \"대기\" | \"완료\" | number | \"실패\"\n\nexport default function App({ files, upload }: Props) {\n\n  const [statuses, setStatuses] = useState<Record<string,string>>({})\n  const [start, setStart] = useState(false)\n\n  const setStatus = (name: string, status : Status) => {\n    setStatuses(prev => ({...prev, [name] : status}))\n  }\n\n\n\n  useEffect(() => {\n\n    if(!start) return;\n    \n    let next = 0\n    async function worker () {\n      while(next < files.length){\n        const name = files[next++]\n        setStatus(name, 0)\n        try {\n          await upload(name, (percent) => {\n            setStatus(name, percent)\n          })\n            setStatus(name, '완료')\n        }\n        catch {\n            setStatus(name, '실패')\n        }\n      }\n    }\n\n    worker()\n    worker()\n    \n  },[start])\n\n\n\n  const status = (name : string) => typeof statuses[name] === 'number' ? `${statuses[name]}%` : statuses[name]\n  const done = files.every(name => statuses[name] === '성공' || statuses[name] === '실패')\n  return (\n    <div>\n      <button disabled={start} onClick={() => setStart(true)} >업로드 시작</button>\n      <ul>\n        {files.map((name) => (\n          <li key={name}>{name + \": \" + (status(name) || \"대기\")}</li>\n        ))}\n      {done && <li>모두 끝났습니다.</li>}\n      </ul>\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T14:24:34.411Z",
+        "seconds": 786,
+        "passed": false,
+        "failed": [
+          {
+            "name": "동시에 2개를 넘지 않고, 모두 끝나면 안내한다",
+            "message": "Unable to find an element with the text: 모두 끝났습니다. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+          }
+        ],
+        "code": "import {useState, useEffect} from \"react\"\n\ntype Props = {\n  files: string[];\n  upload: (name: string, onProgress: (percent: number) => void) => Promise<void>;\n};\n\n\ntype Status = \"대기\" | \"완료\" | number | \"실패\"\n\nexport default function App({ files, upload }: Props) {\n\n  const [statuses, setStatuses] = useState<Record<string,string>>({})\n  const [start, setStart] = useState(false)\n\n  const setStatus = (name: string, status : Status) => {\n    setStatuses(prev => ({...prev, [name] : status}))\n  }\n\n\n\n  useEffect(() => {\n\n    if(!start) return;\n    \n    let next = 0\n    async function worker () {\n      while(next < files.length){\n        const name = files[next++]\n        setStatus(name, 0)\n        try {\n          await upload(name, (percent) => {\n            setStatus(name, percent)\n          })\n            setStatus(name, '완료')\n        }\n        catch {\n            setStatus(name, '실패')\n        }\n      }\n    }\n\n    worker()\n    worker()\n    \n  },[start])\n\n\n\n  const status = (name : string) => typeof statuses[name] === 'number' ? `${statuses[name]}%` : statuses[name]\n  const done = files.every(name => statuses[name] === '완료' || statuses[name] === '실패')\n  return (\n    <div>\n      <button disabled={start} onClick={() => setStart(true)} >업로드 시작</button>\n      <ul>\n        {files.map((name) => (\n          <li key={name}>{name + \": \" + (status(name) || \"대기\")}</li>\n        ))}\n      </ul>\n      {done && <p>모두 끝났습니다.</p>}\n    </div>\n  );\n}\n"
+      },
+      {
+        "at": "2027-01-01T14:24:50.801Z",
+        "seconds": 803,
+        "passed": true,
+        "failed": [],
+        "code": "import {useState, useEffect} from \"react\"\n\ntype Props = {\n  files: string[];\n  upload: (name: string, onProgress: (percent: number) => void) => Promise<void>;\n};\n\n\ntype Status = \"대기\" | \"완료\" | number | \"실패\"\n\nexport default function App({ files, upload }: Props) {\n\n  const [statuses, setStatuses] = useState<Record<string,string>>({})\n  const [start, setStart] = useState(false)\n\n  const setStatus = (name: string, status : Status) => {\n    setStatuses(prev => ({...prev, [name] : status}))\n  }\n\n\n\n  useEffect(() => {\n\n    if(!start) return;\n    \n    let next = 0\n    async function worker () {\n      while(next < files.length){\n        const name = files[next++]\n        setStatus(name, 0)\n        try {\n          await upload(name, (percent) => {\n            setStatus(name, percent)\n          })\n            setStatus(name, '완료')\n        }\n        catch {\n            setStatus(name, '실패')\n        }\n      }\n    }\n\n    worker()\n    worker()\n    \n  },[start])\n\n\n\n  const status = (name : string) => typeof statuses[name] === 'number' ? `${statuses[name]}%` : statuses[name]\n  const done = files.every(name => statuses[name] === '완료' || statuses[name] === '실패')\n  return (\n    <div>\n      <button disabled={start} onClick={() => setStart(true)} >업로드 시작</button>\n      <ul>\n        {files.map((name) => (\n          <li key={name}>{name + \": \" + (status(name) || \"대기\")}</li>\n        ))}\n      </ul>\n      {done && <p>모두 끝났습니다</p>}\n    </div>\n  );\n}\n"
+      }
+    ]
+  }
+]
