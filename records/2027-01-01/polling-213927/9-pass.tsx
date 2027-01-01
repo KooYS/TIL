@@ -1,0 +1,54 @@
+import {useEffect, useState, useRef} from "react"
+
+type Props = { fetchStatus: () => Promise<string> };
+
+export default function App({ fetchStatus }: Props) {
+
+  const [status,setStatus] = useState("대기 중")
+  const [error, setError] = useState(false)
+  const [start, setStart] = useState(true)
+
+
+  useEffect(()=> {
+
+    if(!start) return
+    let cancelled = false
+    let timer;
+    async function poll () {
+      try {
+          const result = await fetchStatus()
+          setStatus(result)
+          if(cancelled) return;
+          if(result === "done") {
+            setStart(false)
+          } else timer = setTimeout(poll, 2000)
+      }
+      catch {
+         setError(true)
+         setStart(false)
+      }
+    }
+    poll()
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  },[start])
+
+  const onRetry = () => {
+    setError(false)
+    setStart(true)
+  }
+  return (
+    <div>
+      <p data-testid="status">{status}</p>
+      <button onClick={() => setStart(false)}>중지</button>
+      {
+        error && <>
+          <p role="alert">오류가 발생했습니다</p>
+          <button onClick={onRetry}>다시 시도</button>
+        </>
+      }
+    </div>
+  );
+}
